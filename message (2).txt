@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SolCasino · Coinflip</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, sans-serif;
+        }
+        body {
+            background: #07090e;
+            color: #e8edf5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #9945FF; border-radius: 10px; }
+
+        /* ===== TOP BAR ===== */
+        .topbar {
+            background: rgba(10, 12, 18, 0.9);
+            backdrop-filter: blur(12px);
+            padding: 14px 36px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            flex-shrink: 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .topbar-left svg { width: 34px; height: 26px; }
+        .topbar-left .brand-text {
+            font-size: 20px;
+            font-weight: 700;
+            color: #f8fafc;
+            letter-spacing: -0.3px;
+        }
+        .topbar-center {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.04);
+            padding: 8px 20px;
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .topbar-center i { color: #FFD93D; font-size: 18px; }
+        .topbar-center .balance {
+            font-size: 18px;
+            font-weight: 700;
+            color: #f8fafc;
+        }
+        .topbar-center .balance-label {
+            font-size: 13px;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .btn-connect {
+            background: linear-gradient(135deg, #9945FF, #7c3aed);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-connect:hover {
+            transform: scale(0.97);
+            box-shadow: 0 4px 20px rgba(153, 69, 255, 0.4);
+        }
+        .btn-connect.connected {
+            background: rgba(20, 241, 149, 0.15);
+            color: #14F195;
+            border: 1px solid rgba(20, 241, 149, 0.3);
+        }
+        .btn-connect .wallet-address {
+            font-family: monospace;
+            font-size: 12px;
+            opacity: 0.7;
+        }
+        .btn-back {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #94a3b8;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: none;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-back:hover { background: rgba(255, 255, 255, 0.1); color: #f8fafc; }
+        .btn-back.visible { display: inline-flex; }
+
+        /* ===== VIEWS ===== */
+        .view { display: none; flex: 1; flex-direction: column; }
+        .view.active { display: flex; }
+
+        /* ===== GAME VIEW ===== */
+        .game-container {
+            flex: 1;
+            max-width: 700px;
+            margin: 0 auto;
+            width: 100%;
+            padding: 30px 20px 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        /* ===== COINFLIP CARD (Centered) ===== */
+        .coinflip-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 32px;
+            padding: 40px 36px 32px;
+            backdrop-filter: blur(4px);
+            width: 100%;
+            max-width: 540px;
+            margin: 0 auto;
+        }
+        .coinflip-card h2 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+        }
+        .coinflip-card h2 i { color: #9945FF; }
+
+        /* Coin Animation */
+        .coin-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 28px;
+            perspective: 600px;
+        }
+        .coin {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            position: relative;
+            transition: transform 0.6s ease;
+            transform-style: preserve-3d;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+        }
+        .coin.flipping {
+            animation: flipCoin 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        @keyframes flipCoin {
+            0% { transform: rotateY(0deg) scale(1); }
+            25% { transform: rotateY(540deg) scale(1.1); }
+            50% { transform: rotateY(1080deg) scale(1); }
+            75% { transform: rotateY(1260deg) scale(0.95); }
+            100% { transform: rotateY(1440deg) scale(1); }
+        }
+        .coin .coin-side {
+            backface-visibility: hidden;
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 44px;
+            font-weight: 800;
+            border: 3px solid rgba(255, 255, 255, 0.15);
+        }
+        .coin .heads {
+            background: radial-gradient(circle at 35% 30%, #FFE066, #f59e0b);
+            color: #78350f;
+            box-shadow: inset -5px -5px 20px rgba(0, 0, 0, 0.2), inset 5px 5px 20px rgba(255, 215, 0, 0.3);
+        }
+        .coin .tails {
+            background: radial-gradient(circle at 35% 30%, #e8edf5, #94a3b8);
+            color: #1e293b;
+            transform: rotateY(180deg);
+            box-shadow: inset -5px -5px 20px rgba(0, 0, 0, 0.15), inset 5px 5px 20px rgba(255, 255, 255, 0.2);
+        }
+        .coin.show-heads .heads { opacity: 1; }
+        .coin.show-heads .tails { opacity: 0; }
+        .coin.show-tails .heads { opacity: 0; }
+        .coin.show-tails .tails { opacity: 1; }
+
+        /* Bet Controls */
+        .bet-input-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 4px 4px 4px 16px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .bet-input-group label {
+            font-weight: 600;
+            color: #94a3b8;
+            white-space: nowrap;
+            font-size: 14px;
+        }
+        .bet-input-group input {
+            flex: 1;
+            padding: 12px 16px;
+            background: transparent;
+            border: none;
+            font-size: 16px;
+            color: #f8fafc;
+            min-width: 0;
+        }
+        .bet-input-group input:focus {
+            outline: none;
+        }
+        .bet-input-group input::-webkit-outer-spin-button,
+        .bet-input-group input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .bet-input-group input[type=number] {
+            -moz-appearance: textfield;
+        }
+        .bet-limits-hint {
+            font-size: 12px;
+            color: #64748b;
+            margin-top: -8px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        /* Side Selector */
+        .side-selector {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .side-btn {
+            flex: 1;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 16px;
+            color: #94a3b8;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: center;
+        }
+        .side-btn:hover { background: rgba(255, 255, 255, 0.08); }
+        .side-btn.active {
+            border-color: #9945FF;
+            color: #f8fafc;
+            background: rgba(153, 69, 255, 0.1);
+        }
+        .side-btn i { margin-right: 8px; }
+
+        /* Flip Button */
+        .flip-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #9945FF, #7c3aed);
+            border: none;
+            border-radius: 16px;
+            font-size: 18px;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        .flip-btn:hover {
+            transform: scale(0.97);
+            box-shadow: 0 8px 30px rgba(153, 69, 255, 0.4);
+        }
+        .flip-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Result Display */
+        .result-display {
+            text-align: center;
+            font-size: 18px;
+            font-weight: 600;
+            margin-top: 16px;
+            min-height: 36px;
+        }
+        .result-display.win { color: #14F195; }
+        .result-display.lose { color: #FF6B6B; }
+
+        /* ===== LIVE BETS (Under the flip button) ===== */
+        .live-bets-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 24px;
+            padding: 24px 28px;
+            backdrop-filter: blur(4px);
+            width: 100%;
+            max-width: 540px;
+            margin: 0 auto;
+        }
+        .live-bets-card h3 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .live-bets-card h3 i { color: #14F195; }
+        .live-bets-table-wrap { max-height: 280px; overflow-y: auto; }
+        .live-bets-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        .live-bets-table th {
+            text-align: left;
+            padding: 10px 12px;
+            color: #94a3b8;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        .live-bets-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            color: #e2e8f0;
+        }
+        .badge-win {
+            color: #14F195;
+            background: rgba(20, 241, 149, 0.1);
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-lose {
+            color: #FF6B6B;
+            background: rgba(255, 107, 107, 0.1);
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        /* ===== ADMIN TOGGLE (Below Live Bets) ===== */
+        .admin-toggle-wrap {
+            display: flex;
+            justify-content: center;
+            margin-top: 10px;
+            width: 100%;
+            max-width: 540px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .btn-admin-toggle {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #94a3b8;
+            padding: 12px 32px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn-admin-toggle:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #f8fafc;
+        }
+
+        /* ===== ADMIN VIEW ===== */
+        .admin-view {
+            flex: 1;
+            background: #0A0C10;
+            padding: 20px 36px 36px;
+            overflow-y: auto;
+        }
+        .admin-view .admin-layout {
+            display: flex;
+            gap: 0;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            overflow: hidden;
+            height: calc(100vh - 140px);
+            min-height: 500px;
+        }
+        .admin-view .admin-sidebar {
+            width: 260px;
+            background: rgba(10, 12, 18, 0.9);
+            padding: 24px 16px;
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            flex-shrink: 0;
+            overflow-y: auto;
+        }
+        .admin-view .admin-sidebar .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            margin-bottom: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #94a3b8;
+            font-weight: 500;
+            font-size: 14px;
+            border: none;
+            background: transparent;
+            width: 100%;
+            text-align: left;
+        }
+        .admin-view .admin-sidebar .nav-item i {
+            width: 22px;
+            font-size: 16px;
+            color: #64748b;
+        }
+        .admin-view .admin-sidebar .nav-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: #f1f5f9;
+        }
+        .admin-view .admin-sidebar .nav-item.active {
+            background: rgba(153, 69, 255, 0.15);
+            color: #f8fafc;
+            box-shadow: inset 3px 0 0 #9945FF;
+        }
+        .admin-view .admin-sidebar .nav-item.active i {
+            color: #9945FF;
+        }
+        .admin-view .admin-content {
+            flex: 1;
+            padding: 24px 28px;
+            overflow-y: auto;
+        }
+        .admin-view .page { display: none; animation: fadeIn 0.3s ease; }
+        .admin-view .page.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0.4; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .admin-view .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .admin-view .page-header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #f8fafc;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .admin-view .page-header h1 i { color: #9945FF; }
+        .admin-view .badge {
+            background: rgba(255, 255, 255, 0.06);
+            padding: 4px 14px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #94a3b8;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .admin-view .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .admin-view .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 18px 20px;
+            border-radius: 16px;
+        }
+        .admin-view .stat-card .label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .admin-view .stat-card .label i { color: #9945FF; }
+        .admin-view .stat-card .value {
+            font-size: 26px;
+            font-weight: 800;
+            color: #f8fafc;
+        }
+        .admin-view .stat-card .sub-stats {
+            display: flex;
+            gap: 12px;
+            margin-top: 6px;
+            font-size: 12px;
+            color: #64748b;
+            flex-wrap: wrap;
+        }
+        .admin-view .stat-card .sub-stats span b { font-weight: 600; color: #e2e8f0; }
+        .admin-view .stat-card.highlight {
+            background: linear-gradient(135deg, rgba(153, 69, 255, 0.15), rgba(20, 241, 149, 0.05));
+            border-color: rgba(153, 69, 255, 0.3);
+        }
+        .admin-view .chart-container {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+        .admin-view .chart-container canvas { max-height: 220px; max-width: 100%; }
+        .admin-view .table-wrapper {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            overflow: auto;
+        }
+        .admin-view table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            min-width: 600px;
+        }
+        .admin-view th {
+            text-align: left;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.03);
+            color: #94a3b8;
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .admin-view td {
+            padding: 10px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            color: #e2e8f0;
+        }
+        .admin-view tr:last-child td { border-bottom: none; }
+        .admin-view .status {
+            padding: 2px 10px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .admin-view .status.success { background: rgba(20, 241, 149, 0.15); color: #14F195; }
+        .admin-view .status.pending { background: rgba(255, 217, 61, 0.15); color: #FFD93D; }
+        .admin-view .status.failed { background: rgba(255, 107, 107, 0.15); color: #FF6B6B; }
+        .admin-view .text-green { color: #14F195; font-weight: 600; }
+        .admin-view .text-red { color: #FF6B6B; font-weight: 600; }
+        .admin-view .wallet-addr {
+            font-family: monospace;
+            font-size: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2px 8px;
+            border-radius: 4px;
+            color: #cbd5e1;
+        }
+        .admin-view .pagination {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 4px;
+            padding: 12px 16px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            flex-wrap: wrap;
+        }
+        .admin-view .pagination button {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 4px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 500;
+            color: #94a3b8;
+            transition: 0.15s;
+        }
+        .admin-view .pagination button:hover { background: rgba(255, 255, 255, 0.1); color: #f8fafc; }
+        .admin-view .pagination button.active { background: #9945FF; color: white; border-color: #9945FF; }
+        .admin-view .form-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 20px 24px;
+            margin-bottom: 20px;
+        }
+        .admin-view .form-group { margin-bottom: 14px; }
+        .admin-view .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #e2e8f0;
+            margin-bottom: 4px;
+            font-size: 13px;
+        }
+        .admin-view .form-group .hint {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+        .admin-view .form-control {
+            width: 100%;
+            padding: 10px 14px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            font-size: 14px;
+            color: #f8fafc;
+            transition: 0.2s;
+        }
+        .admin-view .form-control:focus {
+            outline: none;
+            border-color: #9945FF;
+            box-shadow: 0 0 0 4px rgba(153, 69, 255, 0.15);
+        }
+        .admin-view .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .admin-view .btn {
+            background: linear-gradient(135deg, #9945FF, #7c3aed);
+            color: white;
+            border: none;
+            padding: 8px 24px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .admin-view .btn:hover { transform: scale(0.97); box-shadow: 0 4px 20px rgba(153, 69, 255, 0.4); }
+        .admin-view .btn-outline {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #e2e8f0;
+        }
+        .admin-view .btn-outline:hover { background: rgba(255, 255, 255, 0.05); box-shadow: none; transform: none; }
+        .admin-view .btn-sm { padding: 4px 12px; font-size: 11px; border-radius: 6px; }
+        .admin-view .btn-success { background: linear-gradient(135deg, #14F195, #0ea5e9); }
+        .admin-view .btn-success:hover { box-shadow: 0 4px 20px rgba(20, 241, 149, 0.3); }
+        .admin-view .btn-danger { background: linear-gradient(135deg, #FF6B6B, #ef4444); }
+        .admin-view .btn-danger:hover { box-shadow: 0 4px 20px rgba(255, 107, 107, 0.3); }
+        .admin-view .goal-container {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 16px 20px;
+            margin-bottom: 20px;
+        }
+        .admin-view .goal-container .goal-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 500;
+            color: #94a3b8;
+            margin-bottom: 6px;
+        }
+        .admin-view .goal-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        .admin-view .goal-bar .fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #9945FF, #14F195);
+            border-radius: 20px;
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .admin-view .code-chip {
+            background: rgba(20, 241, 149, 0.1);
+            color: #14F195;
+            padding: 2px 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            border: 1px solid rgba(20, 241, 149, 0.2);
+        }
+        .admin-view .section-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #f8fafc;
+            margin: 20px 0 10px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .admin-view .section-title i { color: #9945FF; }
+
+        /* ===== ADMIN MODAL ===== */
+        .admin-view .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .admin-view .modal-overlay.active { display: flex; }
+        .admin-view .modal {
+            background: #12161e;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 28px 32px;
+            max-width: 440px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+        }
+        .admin-view .modal h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #f8fafc;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .admin-view .modal h2 i { color: #9945FF; }
+        .admin-view .modal .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: #e2e8f0;
+            font-size: 14px;
+        }
+        .admin-view .modal .detail-row .label { color: #94a3b8; font-weight: 500; }
+        .admin-view .modal .modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            justify-content: flex-end;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .topbar { padding: 10px 16px; }
+            .topbar-center { order: 3; width: 100%; justify-content: center; }
+            .game-container { padding: 16px; }
+            .coinflip-card { padding: 24px 20px; max-width: 100%; }
+            .live-bets-card { max-width: 100%; }
+            .admin-toggle-wrap { max-width: 100%; }
+            .admin-view { padding: 12px 16px; }
+            .admin-view .admin-layout { flex-direction: column; height: auto; min-height: 400px; }
+            .admin-view .admin-sidebar { width: 100%; border-right: none; border-bottom: 1px solid rgba(255, 255, 255, 0.05); max-height: 180px; }
+            .admin-view .admin-content { padding: 16px; max-height: none; }
+            .admin-view .form-row { grid-template-columns: 1fr; }
+            .coin { width: 90px; height: 90px; }
+            .coin .coin-side { font-size: 34px; }
+            .btn-back.visible { display: none; }
+        }
+        @media (max-width: 480px) {
+            .topbar-left .brand-text { font-size: 16px; }
+            .topbar-center { padding: 6px 14px; }
+            .topbar-center .balance { font-size: 15px; }
+            .btn-connect { padding: 8px 16px; font-size: 12px; }
+            .coinflip-card { padding: 20px 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== TOP BAR ===== -->
+    <header class="topbar">
+        <div class="topbar-left">
+            <svg viewBox="0 0 397.7 311.7" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:34px;height:26px;">
+                <path d="M64.6 237.9c2.4-2.4 5.7-3.8 9.2-3.8h317.4c5.8 0 8.7 7 4.6 11.1l-62.7 62.7c-2.4 2.4-5.7 3.8-9.2 3.8H6.5c-5.8 0-8.7-7-4.6-11.1L64.6 237.9z" fill="url(#solGradTop)"/>
+                <path d="M64.6 3.8C67.1 1.4 70.4 0 73.8 0h317.4c5.8 0 8.7 7 4.6 11.1l-62.7 62.7c-2.4 2.4-5.7 3.8-9.2 3.8H6.5c-5.8 0-8.7-7-4.6-11.1L64.6 3.8z" fill="url(#solGradTop2)"/>
+                <path d="M333.1 120.1c-2.4-2.4-5.7-3.8-9.2-3.8H6.5c-5.8 0-8.7 7-4.6 11.1l62.7 62.7c2.4 2.4 5.7 3.8 9.2 3.8h317.4c5.8 0 8.7-7 4.6-11.1L333.1 120.1z" fill="url(#solGradTop3)"/>
+                <defs>
+                    <linearGradient id="solGradTop" x1="360.8791" y1="351.4553" x2="141.213" y2="-69.2936" gradientTransform="matrix(1 0 0 -1 0 314)"><stop offset="0" stop-color="#00FFA3"/><stop offset="1" stop-color="#DC1FFF"/></linearGradient>
+                    <linearGradient id="solGradTop2" x1="264.8291" y1="401.6014" x2="45.163" y2="-19.1475" gradientTransform="matrix(1 0 0 -1 0 314)"><stop offset="0" stop-color="#00FFA3"/><stop offset="1" stop-color="#DC1FFF"/></linearGradient>
+                    <linearGradient id="solGradTop3" x1="312.5484" y1="376.688" x2="92.8822" y2="-44.061" gradientTransform="matrix(1 0 0 -1 0 314)"><stop offset="0" stop-color="#00FFA3"/><stop offset="1" stop-color="#DC1FFF"/></linearGradient>
+                </defs>
+            </svg>
+            <span class="brand-text">SolCasino</span>
+        </div>
+        <div class="topbar-center">
+            <i class="fas fa-wallet"></i>
+            <span class="balance-label">Balance:</span>
+            <span class="balance" id="balanceDisplay">100.00</span>
+            <span style="color:#94a3b8; font-size:13px;">◎</span>
+        </div>
+        <div class="topbar-right">
+            <button class="btn-back" id="backToGameBtn"><i class="fas fa-arrow-left"></i> Back to Game</button>
+            <button class="btn-connect" id="connectBtn"><i class="fas fa-plug"></i> Connect Wallet</button>
+        </div>
+    </header>
+
+    <!-- ===== GAME VIEW ===== -->
+    <div class="view active" id="gameView">
+        <div class="game-container">
+            <!-- 1. Coinflip Card (Centered) -->
+            <div class="coinflip-card">
+                <h2><i class="fas fa-coins"></i> Coinflip</h2>
+                
+                <div class="coin-container">
+                    <div class="coin" id="coinElement">
+                        <div class="coin-side heads">✦</div>
+                        <div class="coin-side tails">✦</div>
+                    </div>
+                </div>
+
+                <div class="bet-input-group">
+                    <label>Bet (◎ SOL)</label>
+                    <input type="number" id="betAmount" step="0.001" min="0.001" value="0.10" />
+                </div>
+                <div class="bet-limits-hint" id="betLimitsHint">Min: 0.01 ◎ | Max: 5.00 ◎</div>
+
+                <div class="side-selector">
+                    <button class="side-btn active" data-side="heads"><i class="fas fa-circle" style="color:#FFD93D;"></i> Heads</button>
+                    <button class="side-btn" data-side="tails"><i class="fas fa-circle" style="color:#94a3b8;"></i> Tails</button>
+                </div>
+
+                <button class="flip-btn" id="flipBtn"><i class="fas fa-arrow-right"></i> Flip Coin</button>
+                <div class="result-display" id="resultDisplay">Place your bet and flip!</div>
+            </div>
+
+            <!-- 2. Live Bets (Under the flip button) -->
+            <div class="live-bets-card">
+                <h3><i class="fas fa-list-ul"></i> Live Bets</h3>
+                <div class="live-bets-table-wrap">
+                    <table class="live-bets-table">
+                        <thead><tr><th>Player</th><th>Bet</th><th>Side</th><th>Result</th><th>P/L</th></tr></thead>
+                        <tbody id="liveBetsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 3. Admin Toggle (Below Live Bets) -->
+            <div class="admin-toggle-wrap">
+                <button class="btn-admin-toggle" id="adminToggleBtn"><i class="fas fa-cog"></i> Admin Panel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== ADMIN VIEW ===== -->
+    <div class="view" id="adminView">
+        <div class="admin-view">
+            <div class="admin-layout">
+                <div class="admin-sidebar">
+                    <div style="display:flex; align-items:center; gap:10px; padding-bottom:16px; border-bottom:1px solid rgba(255,255,255,0.06); margin-bottom:16px;">
+                        <svg viewBox="0 0 397.7 311.7" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:28px;height:22px;">
+                            <path d="M64.6 237.9c2.4-2.4 5.7-3.8 9.2-3.8h317.4c5.8 0 8.7 7 4.6 11.1l-62.7 62.7c-2.4 2.4-5.7 3.8-9.2 3.8H6.5c-5.8 0-8.7-7-4.6-11.1L64.6 237.9z" fill="url(#solGradAd)"/>
+                            <path d="M64.6 3.8C67.1 1.4 70.4 0 73.8 0h317.4c5.8 0 8.7 7 4.6 11.1l-62.7 62.7c-2.4 2.4-5.7 3.8-9.2 3.8H6.5c-5.8 0-8.7-7-4.6-11.1L64.6 3.8z" fill="url(#solGradAd2)"/>
+                            <path d="M333.1 120.1c-2.4-2.4-5.7-3.8-9.2-3.8H6.5c-5.8 0-8.7 7-4.6 11.1l62.7 62.7c2.4 2.4 5.7 3.8 9.2 3.8h317.4c5.8 0 8.7-7 4.6-11.1L333.1 120.1z" fill="url(#solGradAd3)"/>
+                            <defs>
+                                <linearGradient id="solGradAd" x1="360.8791" y1="351.4553" x2="141.213" y2="-69.2936" gradientTransform="matrix(1 0 0 -1 0 314)"><stop offset="0" stop-color="#00FFA3"/><stop offset="1" stop-color="#DC1FFF"/></linearGradient>
+                                <linearGradient id="solGradAd2" x1="264.8291" y1="401.6014" x2="45.163" y2="-19.1475" gradientTransform="matrix(1 0 0 -1 0 314)"><stop offset="0" stop-color="#00FFA3"/><stop offset="1" stop-color="#DC1FFF"/></linearGradient>
+                                <linearGradient id="solGradAd3" x1="312.5484" y1="376.688" x2="92.8822" y2="-44.061" gradientTransform="matrix(1 0 0 -1 0 314)"><stop offset="0" stop-color="#00FFA3"/><stop offset="1" stop-color="#DC1FFF"/></linearGradient>
+                            </defs>
+                        </svg>
+                        <span style="font-weight:700; font-size:18px; color:#f8fafc;">Admin</span>
+                    </div>
+                    <button class="nav-item active" data-tab="stats"><i class="fas fa-chart-pie"></i> Statistics</button>
+                    <button class="nav-item" data-tab="txns"><i class="fas fa-exchange-alt"></i> Transactions</button>
+                    <button class="nav-item" data-tab="config"><i class="fas fa-cog"></i> Coinflip Config</button>
+                    <button class="nav-item" data-tab="vouchers"><i class="fas fa-ticket-alt"></i> Vouchers</button>
+                </div>
+                <div class="admin-content">
+                    <!-- STATISTICS -->
+                    <div id="page-stats" class="page active">
+                        <div class="page-header">
+                            <h1><i class="fas fa-chart-simple"></i> Statistics</h1>
+                            <span class="badge">Live</span>
+                        </div>
+                        <div class="stats-grid">
+                            <div class="stat-card highlight">
+                                <div class="label"><i class="fas fa-coins"></i> House Profit / Loss</div>
+                                <div class="value" id="houseProfitDisplay" style="color:#14F195;">+0.00 ◎</div>
+                                <div class="sub-stats">
+                                    <span>24h: <b id="hp24h">+0.00</b></span>
+                                    <span>7d: <b id="hp7d">+0.00</b></span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="label"><i class="fas fa-dice"></i> Total Bets</div>
+                                <div class="value" id="totalBetsDisplay">0</div>
+                                <div class="sub-stats">
+                                    <span>24h: <b id="tb24h">0</b></span>
+                                    <span>7d: <b id="tb7d">0</b></span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="label"><i class="fas fa-users"></i> Active Players</div>
+                                <div class="value">187</div>
+                                <div style="color:#14F195; font-size:13px;"><i class="fas fa-arrow-up"></i> +4.2%</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="label"><i class="fas fa-scale-balanced"></i> Avg. Bet Size</div>
+                                <div class="value" id="avgBetDisplay">0.00 ◎</div>
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:16px; flex-wrap:wrap; margin-bottom:20px;">
+                            <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:12px; padding:12px 18px; flex:1; min-width:120px;">
+                                <div style="font-size:12px; color:#94a3b8;">House Edge</div>
+                                <div style="font-size:22px; font-weight:800; color:#f8fafc;">2.0%</div>
+                            </div>
+                            <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:12px; padding:12px 18px; flex:1; min-width:120px;">
+                                <div style="font-size:12px; color:#94a3b8;">Multiplier</div>
+                                <div style="font-size:22px; font-weight:800; color:#FFD93D;">1.96x</div>
+                            </div>
+                            <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.06); border-radius:12px; padding:12px 18px; flex:1; min-width:120px;">
+                                <div style="font-size:12px; color:#94a3b8;">Max Win Chance</div>
+                                <div style="font-size:22px; font-weight:800; color:#14F195;">50%</div>
+                            </div>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="statsChartAdmin"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- TRANSACTIONS -->
+                    <div id="page-txns" class="page">
+                        <div class="page-header">
+                            <h1><i class="fas fa-list-ul"></i> Transactions</h1>
+                            <span class="badge"><i class="fas fa-circle" style="color:#14F195; font-size:8px;"></i> Solana</span>
+                        </div>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead><tr><th>TX Signature</th><th>Wallet</th><th>Bet Amount</th><th>Profit / Loss</th><th>Status</th><th>Time</th></tr></thead>
+                                <tbody id="adminTxBody"></tbody>
+                            </table>
+                            <div class="pagination">
+                                <span style="margin-right:auto;font-size:12px;color:#64748b;">Showing <span id="adminTxRange">1-10</span> of <span id="adminTxTotal">0</span></span>
+                                <button onclick="adminChangePage(-1)">Prev</button>
+                                <span id="adminPageNumbers"></span>
+                                <button onclick="adminChangePage(1)">Next</button>
+                                <span class="per-page">Per page: 10</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CONFIG -->
+                    <div id="page-config" class="page">
+                        <div class="page-header">
+                            <h1><i class="fas fa-cog"></i> Coinflip Config</h1>
+                            <span class="badge">SOL</span>
+                        </div>
+                        <div class="form-card">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Minimum Bet (◎ SOL)</label>
+                                    <input class="form-control" type="number" step="0.001" value="0.01" id="adminMinBet">
+                                    <div class="hint">Lowest allowed wager.</div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Maximum Bet (◎ SOL)</label>
+                                    <input class="form-control" type="number" step="0.001" value="5.00" id="adminMaxBet">
+                                    <div class="hint">Highest allowed wager.</div>
+                                </div>
+                            </div>
+                            <button class="btn" onclick="updateLimits()"><i class="fas fa-save"></i> Update Limits</button>
+                        </div>
+
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; margin:16px 0 12px;">
+                            <h3 style="font-size:16px; font-weight:700; color:#f8fafc;"><i class="fas fa-robot" style="color:#9945FF; margin-right:8px;"></i>Win Chance Rules</h3>
+                            <span class="badge">Bet ≥ min → chance</span>
+                        </div>
+                        <div class="form-card" style="padding:14px 18px;">
+                            <div class="form-row" style="grid-template-columns:1fr 1fr auto; align-items:end;">
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label>Min Bet (◎)</label>
+                                    <input class="form-control" id="ruleMin" type="number" step="0.001" value="0.10" style="width:100%;">
+                                    <div class="hint">Any bet ≥ this value will use the chance below.</div>
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label>Win Chance (%)</label>
+                                    <input class="form-control" id="ruleChance" type="number" step="0.1" max="50" value="50" style="width:100%;">
+                                    <div class="hint">Chance to land on your chosen side.</div>
+                                </div>
+                                <button class="btn btn-success" onclick="addAdminRule()" style="margin-bottom:0; height:40px;"><i class="fas fa-plus"></i> Add</button>
+                            </div>
+                            <div class="hint" style="margin-top:10px; color:#64748b; font-size:11px;">
+                                <i class="fas fa-info-circle"></i> Rules are sorted by min bet. The rule with the <strong>highest</strong> min that is ≤ bet is used. If none, base 50% applies.
+                            </div>
+                        </div>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead><tr><th>Min Bet (◎)</th><th>Win Chance</th><th>House Edge</th><th style="width:70px;">Action</th></tr></thead>
+                                <tbody id="adminRulesBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- VOUCHERS -->
+                    <div id="page-vouchers" class="page">
+                        <div class="page-header">
+                            <h1><i class="fas fa-ticket-alt"></i> Vouchers</h1>
+                            <span class="badge">Fundraising</span>
+                        </div>
+                        <div class="goal-container">
+                            <div class="goal-label">
+                                <span><i class="fas fa-bullseye" style="color:#9945FF;"></i> Goal Progress (SOL raised)</span>
+                                <span><span id="adminCurrentGoal">0.05</span> ◎ / <span id="adminTargetGoal">100</span> ◎</span>
+                            </div>
+                            <div class="goal-bar"><div class="fill" id="adminGoalFill" style="width:0.05%;"></div></div>
+                        </div>
+                        <div class="form-card">
+                            <h4 style="font-size:15px; font-weight:600; color:#f8fafc; margin-bottom:12px;"><i class="fas fa-pen-fancy" style="color:#14F195;"></i> Voucher Creator</h4>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Email</label>
+                                    <input class="form-control" id="vEmail" placeholder="player@email.com">
+                                </div>
+                                <div class="form-group">
+                                    <label>SOL Wallet Address</label>
+                                    <input class="form-control" id="vWallet" placeholder="9WzDXwRq...p3qR">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>TX ID</label>
+                                    <input class="form-control" id="vTx" placeholder="5xP9...kL12">
+                                </div>
+                                <div class="form-group">
+                                    <label>Tokens Owed (TKN)</label>
+                                    <input class="form-control" id="vAmount" type="number" step="0.01" value="5.00">
+                                    <div class="hint">Amount of tokens the user will receive.</div>
+                                </div>
+                            </div>
+                            <button class="btn btn-success" onclick="adminGenerateVoucher()" style="margin-top:6px;"><i class="fas fa-magic"></i> Generate Voucher</button>
+                            <div id="adminGeneratedCodes" style="margin-top:12px; display:flex; flex-wrap:wrap; gap:6px;"></div>
+                        </div>
+
+                        <h3 class="section-title"><i class="fas fa-clock"></i> Awaiting Assignments</h3>
+                        <div class="table-wrapper" style="margin-bottom:8px;">
+                            <table>
+                                <thead><tr><th>Wallet</th><th>Email</th><th>TX</th><th>SOL Sent (◎)</th><th style="width:100px;">Actions</th></tr></thead>
+                                <tbody id="adminAwaitingBody"></tbody>
+                            </table>
+                        </div>
+                        <h3 class="section-title"><i class="fas fa-check-circle" style="color:#14F195;"></i> Confirmed</h3>
+                        <div class="table-wrapper">
+                            <table>
+                                <thead><tr><th>Wallet</th><th>Email</th><th>TX</th><th>SOL Sent (◎)</th><th>Tokens (TKN)</th><th>Voucher Code</th><th style="width:70px;">Action</th></tr></thead>
+                                <tbody id="adminConfirmedBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== ADMIN MODAL ===== -->
+    <div class="admin-view" style="display:none;">
+        <div class="modal-overlay" id="adminDetailModal">
+            <div class="modal">
+                <h2><i class="fas fa-info-circle"></i> Voucher Details</h2>
+                <div id="modalContent">
+                    <div class="detail-row"><span class="label">Wallet</span><span id="modalWallet">-</span></div>
+                    <div class="detail-row"><span class="label">Email</span><span id="modalEmail">-</span></div>
+                    <div class="detail-row"><span class="label">TX ID</span><span id="modalTx">-</span></div>
+                    <div class="detail-row"><span class="label">SOL Sent</span><span id="modalSol">-</span></div>
+                    <div class="detail-row"><span class="label">Tokens</span><span id="modalTokens">-</span></div>
+                    <div class="detail-row"><span class="label">Voucher Code</span><span id="modalCode">-</span></div>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-danger" id="modalDeleteBtn"><i class="fas fa-trash"></i> Delete</button>
+                    <button class="btn btn-outline" onclick="closeAdminModal()">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- JAVASCRIPT -->
+    <!-- ============================================================ -->
+    <script>
+        // ================================================================
+        // VIEW SWITCHING (hash-based)
+        // ================================================================
+        function switchView(view) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            if (view === 'admin') {
+                document.getElementById('adminView').classList.add('active');
+                document.getElementById('backToGameBtn').classList.add('visible');
+                setTimeout(updateAdminChart, 150);
+                updateAdminStats();
+            } else {
+                document.getElementById('gameView').classList.add('active');
+                document.getElementById('backToGameBtn').classList.remove('visible');
+            }
+        }
+        window.addEventListener('hashchange', () => {
+            window.location.hash === '#admin' ? switchView('admin') : switchView('game');
+        });
+        if (window.location.hash === '#admin') switchView('admin');
+        else switchView('game');
+
+        document.getElementById('adminToggleBtn').addEventListener('click', () => { window.location.hash = '#admin'; });
+        document.getElementById('backToGameBtn').addEventListener('click', () => { window.location.hash = '#game'; });
+
+        // ================================================================
+        // GLOBAL STATE
+        // ================================================================
+        let balance = 100.0;
+        const MULTIPLIER = 1.96;
+        const BASE_WIN_CHANCE = 50;
+        let selectedSide = 'heads';
+        let isFlipping = false;
+        let isConnected = false;
+        let walletAddress = '';
+
+        // Rules: { min: number, chance: number }
+        let rules = [
+            { min: 0.01, chance: 50 },
+            { min: 0.11, chance: 49 },
+            { min: 0.51, chance: 45 },
+            { min: 1.01, chance: 40 }
+        ];
+
+        let globalMinBet = 0.01;
+        let globalMaxBet = 5.00;
+
+        let liveBets = [];
+        let totalBets = 0;
+        let totalHouseProfit = 0;
+
+        // Admin transaction data
+        let adminTxData = [];
+        for (let i = 0; i < 35; i++) {
+            const pnl = (Math.random() * 2 - 1) * 0.5;
+            adminTxData.push({
+                tx: `#${String(1000 + i).padStart(4, '0')}${['A','B','C','D'][i%4]}${Math.floor(Math.random()*1000)}`,
+                wallet: ['9WzDXwRq...p3qR','Bm8xQyLm...7fZv','C5rTzXpN...2aBc','D4sWqJfR...uR9f','E9fGvHmP...2X'][i%5],
+                amount: parseFloat((Math.random() * 4 + 0.1).toFixed(2)),
+                pnl: parseFloat(pnl.toFixed(3)),
+                status: ['Completed','Pending','Completed','Completed','Failed'][i%5],
+                time: `${Math.floor(Math.random() * 60)} min ago`
+            });
+        }
+        let adminCurrentPage = 1;
+        const adminPerPage = 10;
+
+        // Vouchers
+        let adminAwaiting = [
+            { wallet: '9WzDXwRq...p3qR', email: 'alice@email.com', tx: '5xP9...kL12', amount: 0.05 },
+            { wallet: 'Bm8xQyLm...7fZv', email: 'bob@crypto.io', tx: '3gH7...mN90', amount: 0.10 },
+            { wallet: 'C5rTzXpN...2aBc', email: 'charlie@sol.com', tx: '9HkL...wXyZ', amount: 0.02 },
+        ];
+        let adminConfirmed = [
+            { wallet: 'D4sWqJfR...uR9f', email: 'dave@win.com', tx: '7HnM...qRtY', solAmount: 0.50, tokens: 50,
+                code: 'SOL-2026-ABCD' },
+            { wallet: 'E9fGvHmP...2X', email: 'ella@casino.io', tx: '2JkL...zXcV', solAmount: 0.20, tokens: 20,
+                code: 'SOL-2026-EFGH' },
+        ];
+
+        // DOM refs
+        const balanceEl = document.getElementById('balanceDisplay');
+        const betInput = document.getElementById('betAmount');
+        const sideBtns = document.querySelectorAll('.side-btn');
+        const flipBtn = document.getElementById('flipBtn');
+        const coinEl = document.getElementById('coinElement');
+        const resultDisplay = document.getElementById('resultDisplay');
+        const liveBetsBody = document.getElementById('liveBetsBody');
+        const betLimitsHint = document.getElementById('betLimitsHint');
+        const connectBtn = document.getElementById('connectBtn');
+
+        // ================================================================
+        // HELPERS – WIN CHANCE LOGIC
+        // ================================================================
+        function getWinChance(betAmount) {
+            // Rules are stored with min and chance.
+            // Sort by min descending so we can pick the first where bet >= min
+            const sortedDesc = [...rules].sort((a, b) => b.min - a.min);
+            for (let rule of sortedDesc) {
+                if (betAmount >= rule.min) {
+                    return Math.min(rule.chance, 50);
+                }
+            }
+            return BASE_WIN_CHANCE;
+        }
+
+        function getSortedRules() {
+            return [...rules].sort((a, b) => a.min - b.min);
+        }
+
+        function getTokens(betAmount) {
+            const truncated = Math.floor(betAmount * 100) / 100;
+            return Math.floor(truncated * 100);
+        }
+
+        function updateBalanceDisplay() {
+            balanceEl.textContent = balance.toFixed(2);
+        }
+
+        function updateBetLimitsHint() {
+            const min = globalMinBet;
+            const max = globalMaxBet;
+            betLimitsHint.textContent = `Min: ${min.toFixed(2)} ◎ | Max: ${max.toFixed(2)} ◎`;
+            betInput.min = min;
+            betInput.max = max;
+            if (parseFloat(betInput.value) < min) betInput.value = min;
+            if (parseFloat(betInput.value) > max) betInput.value = max;
+        }
+
+        function syncConfigFromAdmin() {
+            const minEl = document.getElementById('adminMinBet');
+            const maxEl = document.getElementById('adminMaxBet');
+            if (minEl) {
+                const v = parseFloat(minEl.value);
+                if (!isNaN(v) && v > 0) globalMinBet = v;
+            }
+            if (maxEl) {
+                const v = parseFloat(maxEl.value);
+                if (!isNaN(v) && v > 0) globalMaxBet = v;
+            }
+            if (globalMinBet >= globalMaxBet) {
+                globalMaxBet = globalMinBet + 0.1;
+                if (maxEl) maxEl.value = globalMaxBet;
+            }
+            updateBetLimitsHint();
+        }
+
+        // ================================================================
+        // WALLET CONNECTION
+        // ================================================================
+        connectBtn.addEventListener('click', function() {
+            if (!isConnected) {
+                // Simulate connection
+                const addr = '9WzDXwRq' + Math.random().toString(36).substring(2, 6).toUpperCase();
+                walletAddress = addr;
+                isConnected = true;
+                this.classList.add('connected');
+                this.innerHTML = `<i class="fas fa-check"></i> ${addr.slice(0,4)}...${addr.slice(-4)} <span class="wallet-address"></span>`;
+                alert('✅ Wallet connected successfully!');
+            } else {
+                // Disconnect
+                isConnected = false;
+                walletAddress = '';
+                this.classList.remove('connected');
+                this.innerHTML = '<i class="fas fa-plug"></i> Connect Wallet';
+                alert('🔌 Wallet disconnected.');
+            }
+        });
+
+        // ================================================================
+        // COIN FLIP (with signature simulation)
+        // ================================================================
+        function flipCoin() {
+            if (isFlipping) return;
+
+            // 1. Check if wallet is connected
+            if (!isConnected) {
+                alert('⚠️ Please connect your wallet first!');
+                return;
+            }
+
+            const bet = parseFloat(betInput.value);
+            if (isNaN(bet) || bet <= 0) {
+                alert('Enter a valid bet amount.');
+                return;
+            }
+            syncConfigFromAdmin();
+            if (bet < globalMinBet || bet > globalMaxBet) {
+                alert(`Bet must be between ${globalMinBet.toFixed(2)} and ${globalMaxBet.toFixed(2)} SOL.`);
+                return;
+            }
+            if (bet > balance) {
+                alert('Insufficient balance!');
+                return;
+            }
+
+            // 2. Simulate signing the transaction
+            const signMsg =
+                `✍️ Sign transaction:\n` +
+                `  Wallet: ${walletAddress}\n` +
+                `  Amount: ${bet.toFixed(3)} ◎\n` +
+                `  Side: ${selectedSide}\n` +
+                `  Fee: 0.000005 ◎ (simulated)`;
+            if (!confirm(signMsg)) {
+                alert('❌ Transaction rejected.');
+                return;
+            }
+
+            // 3. Process the bet
+            const winChance = getWinChance(bet);
+            const roll = Math.random() * 100;
+            const win = roll < winChance;
+
+            let profitLoss = 0;
+            let resultText = '';
+            let resultClass = '';
+            if (win) {
+                profitLoss = bet * MULTIPLIER - bet;
+                balance += profitLoss;
+                resultText = `🎉 You won! +${profitLoss.toFixed(3)} ◎`;
+                resultClass = 'win';
+            } else {
+                profitLoss = -bet;
+                balance += profitLoss;
+                resultText = `😞 You lost. -${bet.toFixed(3)} ◎`;
+                resultClass = 'lose';
+            }
+
+            updateBalanceDisplay();
+
+            // Live bet
+            const side = selectedSide;
+            const actualResult = win ? side : (side === 'heads' ? 'tails' : 'heads');
+            liveBets.unshift({
+                player: 'You',
+                bet: bet,
+                side: side,
+                result: actualResult,
+                win: win,
+                pnl: profitLoss,
+                tokens: getTokens(bet)
+            });
+            if (liveBets.length > 50) liveBets.pop();
+            renderLiveBets();
+
+            totalBets++;
+            totalHouseProfit += (win ? (bet - (bet * MULTIPLIER)) : bet);
+            updateAdminStats();
+
+            // Coin animation
+            isFlipping = true;
+            flipBtn.disabled = true;
+            coinEl.classList.add('flipping');
+
+            const finalSide = win ? selectedSide : (selectedSide === 'heads' ? 'tails' : 'heads');
+
+            setTimeout(() => {
+                coinEl.classList.remove('flipping');
+                coinEl.className = 'coin';
+                if (finalSide === 'heads') {
+                    coinEl.classList.add('show-heads');
+                } else {
+                    coinEl.classList.add('show-tails');
+                }
+                resultDisplay.textContent = resultText;
+                resultDisplay.className = 'result-display ' + resultClass;
+                isFlipping = false;
+                flipBtn.disabled = false;
+            }, 900);
+
+            // Add to admin transactions
+            adminTxData.unshift({
+                tx: `#${String(1000 + adminTxData.length).padStart(4, '0')}${['A','B','C','D'][Math.floor(Math.random()*4)]}${Math.floor(Math.random()*1000)}`,
+                wallet: walletAddress,
+                amount: bet,
+                pnl: profitLoss,
+                status: 'Completed',
+                time: 'Just now'
+            });
+            if (adminTxData.length > 100) adminTxData.pop();
+            renderAdminTransactions(adminCurrentPage);
+        }
+
+        // ================================================================
+        // RENDER LIVE BETS
+        // ================================================================
+        function renderLiveBets() {
+            liveBetsBody.innerHTML = '';
+            liveBets.forEach(bet => {
+                const tr = document.createElement('tr');
+                const pnlStr = bet.pnl >= 0 ? `+${bet.pnl.toFixed(3)}` : bet.pnl.toFixed(3);
+                const pnlColor = bet.pnl >= 0 ? '#14F195' : '#FF6B6B';
+                const badgeClass = bet.win ? 'badge-win' : 'badge-lose';
+                const resultText = bet.win ? 'Win' : 'Lose';
+                tr.innerHTML = `
+                    <td>${bet.player}</td>
+                    <td>${bet.bet.toFixed(3)} ◎</td>
+                    <td>${bet.side}</td>
+                    <td><span class="${badgeClass}">${resultText}</span></td>
+                    <td style="color:${pnlColor};">${pnlStr}</td>
+                `;
+                liveBetsBody.appendChild(tr);
+            });
+        }
+
+        // ================================================================
+        // ADMIN STATS
+        // ================================================================
+        function updateAdminStats() {
+            const totalEl = document.getElementById('totalBetsDisplay');
+            const profitEl = document.getElementById('houseProfitDisplay');
+            const avgEl = document.getElementById('avgBetDisplay');
+            if (totalEl) totalEl.textContent = totalBets;
+            if (profitEl) {
+                const val = totalHouseProfit;
+                profitEl.textContent = (val >= 0 ? '+' : '') + val.toFixed(2) + ' ◎';
+                profitEl.style.color = val >= 0 ? '#14F195' : '#FF6B6B';
+            }
+            const avg = totalBets > 0 ? (liveBets.reduce((acc, b) => acc + b.bet, 0) / totalBets) : 0;
+            if (avgEl) avgEl.textContent = avg.toFixed(2) + ' ◎';
+        }
+
+        // ================================================================
+        // ADMIN CHART
+        // ================================================================
+        let adminChart = null;
+
+        function updateAdminChart() {
+            const ctx = document.getElementById('statsChartAdmin')?.getContext('2d');
+            if (!ctx) return;
+            if (adminChart) adminChart.destroy();
+            const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const data = labels.map((_, i) => parseFloat((totalHouseProfit * (0.2 + 0.8 * (i / 11))).toFixed(2)));
+            const gradient = ctx.createLinearGradient(0, 0, 0, 200);
+            gradient.addColorStop(0, 'rgba(153, 69, 255, 0.4)');
+            gradient.addColorStop(1, 'rgba(153, 69, 255, 0)');
+            adminChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'House Profit (◎)',
+                        data: data,
+                        borderColor: '#9945FF',
+                        backgroundColor: gradient,
+                        borderWidth: 2,
+                        pointBackgroundColor: '#9945FF',
+                        pointBorderColor: '#0A0C10',
+                        pointBorderWidth: 2,
+                        pointRadius: 3,
+                        tension: 0.4,
+                        fill: true,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: { labels: { color: '#94a3b8', font: { size: 11 } } }
+                    },
+                    scales: {
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b' } },
+                        x: { grid: { display: false }, ticks: { color: '#64748b' } }
+                    }
+                }
+            });
+        }
+
+        // ================================================================
+        // ADMIN TRANSACTIONS (Pagination)
+        // ================================================================
+        function renderAdminTransactions(page) {
+            const start = (page - 1) * adminPerPage;
+            const end = start + adminPerPage;
+            const pageItems = adminTxData.slice(start, end);
+            const tbody = document.getElementById('adminTxBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            pageItems.forEach(item => {
+                const pnlColor = item.pnl < 0 ? 'text-green' : 'text-red';
+                const pnlSign = item.pnl < 0 ? '' : '+';
+                const statusClass = item.status === 'Completed' ? 'success' : item.status === 'Pending' ? 'pending' :
+                    'failed';
+                const row = `<tr>
+                    <td style="font-family:monospace; font-size:12px;">${item.tx}</td>
+                    <td><span class="wallet-addr">${item.wallet}</span></td>
+                    <td>${item.amount.toFixed(2)} ◎</td>
+                    <td class="${pnlColor}">${pnlSign}${item.pnl.toFixed(3)} ◎</td>
+                    <td><span class="status ${statusClass}">${item.status}</span></td>
+                    <td>${item.time}</td>
+                </tr>`;
+                tbody.innerHTML += row;
+            });
+            document.getElementById('adminTxTotal').textContent = adminTxData.length;
+            const startShow = start + 1;
+            const endShow = Math.min(end, adminTxData.length);
+            document.getElementById('adminTxRange').textContent = `${startShow}-${endShow}`;
+            updateAdminPagination(page);
+        }
+
+        function updateAdminPagination(page) {
+            const totalPages = Math.ceil(adminTxData.length / adminPerPage);
+            let html = '';
+            for (let i = 1; i <= totalPages; i++) {
+                html += `<button class="${i === page ? 'active' : ''}" onclick="adminGoToPage(${i})">${i}</button>`;
+            }
+            document.getElementById('adminPageNumbers').innerHTML = html;
+            adminCurrentPage = page;
+        }
+
+        function adminGoToPage(p) {
+            const totalPages = Math.ceil(adminTxData.length / adminPerPage);
+            if (p < 1 || p > totalPages) return;
+            renderAdminTransactions(p);
+        }
+
+        function adminChangePage(dir) {
+            adminGoToPage(adminCurrentPage + dir);
+        }
+        renderAdminTransactions(1);
+
+        // ================================================================
+        // ADMIN RULES (Config)
+        // ================================================================
+        function renderAdminRules() {
+            const sorted = getSortedRules();
+            const tbody = document.getElementById('adminRulesBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            sorted.forEach((rule, idx) => {
+                const edge = (100 - (rule.chance * MULTIPLIER)).toFixed(1);
+                const row = `<tr>
+                    <td>${rule.min.toFixed(2)}</td>
+                    <td>${rule.chance.toFixed(1)}%</td>
+                    <td>${edge}%</td>
+                    <td><button class="btn btn-danger btn-sm" onclick="deleteAdminRule(${idx})"><i class="fas fa-trash"></i></button></td>
+                </tr>`;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function deleteAdminRule(index) {
+            const sorted = getSortedRules();
+            const ruleToRemove = sorted[index];
+            const originalIndex = rules.findIndex(r => r.min === ruleToRemove.min && r.chance === ruleToRemove.chance);
+            if (originalIndex !== -1) {
+                rules.splice(originalIndex, 1);
+                renderAdminRules();
+            }
+        }
+
+        function addAdminRule() {
+            const min = parseFloat(document.getElementById('ruleMin').value);
+            const chance = parseFloat(document.getElementById('ruleChance').value);
+            if (isNaN(min) || min <= 0) {
+                alert('Enter a valid minimum bet.');
+                return;
+            }
+            if (isNaN(chance) || chance < 0 || chance > 50) {
+                alert('Win chance must be between 0 and 50%.');
+                return;
+            }
+            if (rules.some(r => Math.abs(r.min - min) < 0.0001)) {
+                alert('A rule with this minimum bet already exists. Delete it first or edit.');
+                return;
+            }
+            rules.push({ min, chance });
+            renderAdminRules();
+            document.getElementById('ruleMin').value = (min + 0.5).toFixed(2);
+            document.getElementById('ruleChance').value = Math.max(0, (chance - 1).toFixed(1));
+        }
+
+        function updateLimits() {
+            const min = parseFloat(document.getElementById('adminMinBet').value);
+            const max = parseFloat(document.getElementById('adminMaxBet').value);
+            if (isNaN(min) || isNaN(max) || min >= max) {
+                alert('Invalid min/max.');
+                return;
+            }
+            globalMinBet = min;
+            globalMaxBet = max;
+            updateBetLimitsHint();
+            alert(`Limits updated: ${min.toFixed(2)} - ${max.toFixed(2)} SOL`);
+        }
+
+        renderAdminRules();
+        syncConfigFromAdmin();
+
+        // ================================================================
+        // ADMIN VOUCHERS
+        // ================================================================
+        function renderAdminAwaiting() {
+            const tbody = document.getElementById('adminAwaitingBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            adminAwaiting.forEach((item, idx) => {
+                const row = `<tr>
+                    <td><span class="wallet-addr">${item.wallet}</span></td>
+                    <td>${item.email}</td>
+                    <td><span class="wallet-addr" style="font-size:12px;">${item.tx}</span></td>
+                    <td>${item.amount.toFixed(2)}</td>
+                    <td>
+                        <button class="btn btn-success btn-sm" onclick="adminApproveVoucher(${idx})"><i class="fas fa-check"></i></button>
+                        <button class="btn btn-danger btn-sm" onclick="adminDeleteAwaiting(${idx})"><i class="fas fa-trash"></i></button>
+                    </td>
+                </tr>`;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function renderAdminConfirmed() {
+            const tbody = document.getElementById('adminConfirmedBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            adminConfirmed.forEach((item, idx) => {
+                const row = `<tr>
+                    <td><span class="wallet-addr">${item.wallet}</span></td>
+                    <td>${item.email}</td>
+                    <td><span class="wallet-addr" style="font-size:12px;">${item.tx}</span></td>
+                    <td>${item.solAmount.toFixed(2)}</td>
+                    <td>${item.tokens.toFixed(2)}</td>
+                    <td><span class="code-chip">${item.code}</span></td>
+                    <td>
+                        <button class="btn btn-outline btn-sm" onclick="adminViewDetails(${idx})"><i class="fas fa-eye"></i></button>
+                    </td>
+                </tr>`;
+                tbody.innerHTML += row;
+            });
+        }
+
+        function updateAdminGoal() {
+            let total = 0;
+            adminConfirmed.forEach(item => total += item.solAmount);
+            document.getElementById('adminCurrentGoal').textContent = total.toFixed(2);
+            const target = parseFloat(document.getElementById('adminTargetGoal').textContent);
+            const pct = Math.min((total / target) * 100, 100);
+            document.getElementById('adminGoalFill').style.width = pct + '%';
+        }
+
+        function adminApproveVoucher(index) {
+            const item = adminAwaiting[index];
+            if (!item) return;
+            const defaultTokens = item.amount * 10;
+            const tokensInput = prompt(`Enter tokens for ${item.email}:`, defaultTokens.toFixed(0));
+            if (tokensInput === null) return;
+            const tokens = parseFloat(tokensInput);
+            if (isNaN(tokens) || tokens <= 0) return alert('Invalid token amount.');
+            const code = 'SOL-2026-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+            adminConfirmed.push({
+                wallet: item.wallet,
+                email: item.email,
+                tx: item.tx,
+                solAmount: item.amount,
+                tokens: tokens,
+                code: code
+            });
+            adminAwaiting.splice(index, 1);
+            renderAdminAwaiting();
+            renderAdminConfirmed();
+            updateAdminGoal();
+        }
+
+        function adminDeleteAwaiting(index) {
+            if (confirm('Delete this assignment?')) {
+                adminAwaiting.splice(index, 1);
+                renderAdminAwaiting();
+                renderAdminConfirmed();
+                updateAdminGoal();
+            }
+        }
+
+        function adminGenerateVoucher() {
+            const email = document.getElementById('vEmail').value.trim();
+            const wallet = document.getElementById('vWallet').value.trim();
+            const tx = document.getElementById('vTx').value.trim();
+            const tokens = parseFloat(document.getElementById('vAmount').value);
+            if (!email || !wallet || !tx || !tokens || tokens <= 0) {
+                alert('Fill all fields.');
+                return;
+            }
+            const solInput = prompt('Enter SOL amount received for this voucher:', (tokens * 0.1).toFixed(2));
+            if (solInput === null) return;
+            const solAmount = parseFloat(solInput);
+            if (isNaN(solAmount) || solAmount <= 0) return alert('Invalid SOL amount.');
+            const code = 'SOL-2026-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+            adminConfirmed.push({ wallet, email, tx, solAmount, tokens, code });
+            document.getElementById('vEmail').value = '';
+            document.getElementById('vWallet').value = '';
+            document.getElementById('vTx').value = '';
+            document.getElementById('vAmount').value = '5.00';
+            renderAdminConfirmed();
+            updateAdminGoal();
+            const container = document.getElementById('adminGeneratedCodes');
+            const chip = document.createElement('span');
+            chip.style.cssText =
+                'background:rgba(20,241,149,0.1); padding:4px 14px; border-radius:20px; font-family:monospace; font-size:12px; border:1px solid rgba(20,241,149,0.2); color:#14F195;';
+            chip.textContent = `${code} (${tokens.toFixed(2)} TKN)`;
+            container.appendChild(chip);
+            setTimeout(() => chip.remove(), 5000);
+        }
+
+        // Modal
+        let adminModalTarget = -1;
+
+        function adminViewDetails(index) {
+            const item = adminConfirmed[index];
+            if (!item) return;
+            adminModalTarget = index;
+            document.getElementById('modalWallet').textContent = item.wallet;
+            document.getElementById('modalEmail').textContent = item.email;
+            document.getElementById('modalTx').textContent = item.tx;
+            document.getElementById('modalSol').textContent = item.solAmount.toFixed(2) + ' ◎';
+            document.getElementById('modalTokens').textContent = item.tokens.toFixed(2) + ' TKN';
+            document.getElementById('modalCode').textContent = item.code;
+            document.getElementById('adminDetailModal').classList.add('active');
+        }
+
+        function closeAdminModal() {
+            document.getElementById('adminDetailModal').classList.remove('active');
+        }
+
+        document.getElementById('modalDeleteBtn').addEventListener('click', function() {
+            if (adminModalTarget === -1) return;
+            if (confirm('Delete this confirmed voucher?')) {
+                adminConfirmed.splice(adminModalTarget, 1);
+                renderAdminConfirmed();
+                updateAdminGoal();
+                closeAdminModal();
+                adminModalTarget = -1;
+            }
+        });
+
+        document.getElementById('adminDetailModal').addEventListener('click', function(e) {
+            if (e.target === this) closeAdminModal();
+        });
+
+        renderAdminAwaiting();
+        renderAdminConfirmed();
+        updateAdminGoal();
+
+        // ================================================================
+        // ADMIN TAB SWITCHING
+        // ================================================================
+        const adminNavItems = document.querySelectorAll('.admin-sidebar .nav-item');
+        const adminPages = {
+            stats: document.getElementById('page-stats'),
+            txns: document.getElementById('page-txns'),
+            config: document.getElementById('page-config'),
+            vouchers: document.getElementById('page-vouchers'),
+        };
+        adminNavItems.forEach(item => {
+            item.addEventListener('click', () => {
+                adminNavItems.forEach(n => n.classList.remove('active'));
+                item.classList.add('active');
+                const tab = item.dataset.tab;
+                Object.keys(adminPages).forEach(key => {
+                    adminPages[key].classList.toggle('active', key === tab);
+                });
+                if (tab === 'stats') setTimeout(updateAdminChart, 150);
+            });
+        });
+
+        // ================================================================
+        // SIDE SELECTOR & COIN INIT
+        // ================================================================
+        sideBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                sideBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedSide = btn.dataset.side;
+                coinEl.className = 'coin';
+                if (selectedSide === 'heads') {
+                    coinEl.classList.add('show-heads');
+                } else {
+                    coinEl.classList.add('show-tails');
+                }
+            });
+        });
+        coinEl.className = 'coin show-heads';
+
+        // ================================================================
+        // FLIP BUTTON
+        // ================================================================
+        flipBtn.addEventListener('click', flipCoin);
+
+        // ================================================================
+        // INIT
+        // ================================================================
+        updateBalanceDisplay();
+        liveBets.push({ player: 'Player1', bet: 0.25, side: 'heads', result: 'heads', win: true, pnl: 0.24,
+            tokens: 25 });
+        liveBets.push({ player: 'Player2', bet: 0.10, side: 'tails', result: 'heads', win: false, pnl: -0.10,
+            tokens: 10 });
+        renderLiveBets();
+        updateAdminStats();
+        updateBetLimitsHint();
+
+        console.log('SolCasino Coinflip ready.');
+        console.log('Rules (min → chance):', rules);
+        console.log('Min/Max bet limits:', globalMinBet, globalMaxBet);
+    </script>
+</body>
+</html>

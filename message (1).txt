@@ -1,0 +1,1880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SolCasino · Coinflip</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0b0d14;
+            color: #e8edf5;
+            font-family: 'Inter', -apple-system, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        .font-fredoka {
+            font-family: 'Fredoka One', cursive;
+        }
+        .text-duis {
+            color: #eac837;
+        }
+        .bg-duis {
+            background: #eac837;
+        }
+        .border-duis {
+            border-color: #eac837;
+        }
+
+        /* ===== TOP BAR ===== */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: #0b0d14;
+            padding: 14px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #1e2028;
+            flex-wrap: wrap;
+            gap: 12px;
+            overflow: hidden;
+        }
+
+        .topbar-clouds {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            overflow: hidden;
+            pointer-events: none;
+            opacity: 0.1;
+            z-index: 0;
+        }
+
+        .topbar-clouds .cloud {
+            height: 80px;
+            aspect-ratio: 1.8;
+            flex-shrink: 0;
+            background: #e8edf5;
+            --g: radial-gradient(50% 50%, #000 98%, #0000) no-repeat;
+            --s: radial-gradient(70% 70%, #000 98%, #0000) no-repeat;
+            mask: var(--g) 100% 100%/30% 60%, var(--g) 70% 0/50% 100%, var(--g) 0 100%/36% 68%, var(--g) 27% 18%/26% 40%, linear-gradient(#000 0 0) bottom/67% 58% no-repeat;
+            -webkit-mask: var(--g) 100% 100%/30% 60%, var(--g) 70% 0/50% 100%, var(--g) 0 100%/36% 68%, var(--g) 27% 18%/26% 40%, linear-gradient(#000 0 0) bottom/67% 58% no-repeat;
+            background: #e8edf5;
+            margin-left: -6px;
+        }
+
+        .topbar-clouds .cloud:nth-child(odd) {
+            transform: rotate(6deg);
+        }
+        .topbar-clouds .cloud:nth-child(even) {
+            transform: rotate(-6deg);
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .topbar-left .sol-logo {
+            width: 34px;
+            height: 26px;
+        }
+
+        .topbar-left .brand {
+            font-size: 22px;
+            font-weight: 700;
+            color: #e8edf5;
+            letter-spacing: -0.3px;
+            font-family: 'Fredoka One', cursive;
+        }
+
+        .topbar-left .brand span {
+            color: #6b7280;
+            font-weight: 400;
+        }
+
+        .topbar-center {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            padding: 6px 18px 6px 14px;
+            border-radius: 30px;
+            border: 2px solid #1e2028;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            z-index: 1;
+        }
+
+        .topbar-center.visible {
+            display: flex;
+        }
+
+        .topbar-center:hover {
+            border-color: #eac837;
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        .topbar-center .balance-label {
+            font-size: 13px;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        .topbar-center .balance {
+            font-size: 18px;
+            font-weight: 700;
+            color: #e8edf5;
+            font-family: 'Fredoka One', cursive;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .topbar-center .wallet-icon {
+            font-size: 18px;
+            color: #eac837;
+            margin-left: 4px;
+        }
+
+        .topbar-center .sol-symbol {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-connect {
+            background: transparent;
+            color: #e8edf5;
+            border: 2px solid #eac837;
+            padding: 10px 24px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Fredoka One', cursive;
+            box-shadow: 0 0 20px rgba(234, 200, 55, 0.15);
+        }
+
+        .btn-connect:hover {
+            background: #eac837;
+            color: #0b0d14;
+            border-color: #eac837;
+            box-shadow: 0 0 30px rgba(234, 200, 55, 0.3);
+        }
+
+        .btn-connect.connected {
+            background: #eac837;
+            color: #0b0d14;
+            border-color: #eac837;
+        }
+
+        /* ===== MAIN LAYOUT ===== */
+        .container {
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 24px 20px 40px;
+            flex: 1;
+            width: 100%;
+        }
+
+        /* ===== CARD SYSTEM ===== */
+        .card-wrap {
+            position: relative;
+            display: block;
+            transition: transform 0.2s;
+            width: 100%;
+            margin-bottom: 24px;
+        }
+
+        .card-wrap .card-border {
+            position: absolute;
+            inset: 0;
+            background: #eac837;
+            border-radius: 24px;
+            border: 2px dashed #1e2028;
+        }
+
+        .card-wrap .card-content {
+            position: relative;
+            background: #14171c;
+            border-radius: 24px;
+            border: 2px solid #1e2028;
+            padding: 32px 36px;
+            transform: translate(-8px, -8px);
+            transition: transform 0.2s;
+            box-shadow: 8px 8px 0 #eac837;
+        }
+
+        .card-wrap:hover .card-content {
+            transform: translate(0, 0);
+            box-shadow: 0px 0px 0 #eac837;
+        }
+
+        .card-content .label {
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #94a3b8;
+            font-family: 'Fredoka One', cursive;
+            margin-bottom: 4px;
+            text-align: left;
+        }
+
+        /* ===== 1. COINFLIP MAIN (BIG RECTANGLE) ===== */
+        .coinflip-main .card-content {
+            padding: 32px 36px 28px;
+            min-height: 480px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .coinflip-main .card-content .label {
+            text-align: center;
+            font-size: 18px;
+            margin-bottom: 4px;
+        }
+
+        /* ===== COIN ANIMATION ENGINE ===== */
+        .coin-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            margin: 0 0 6px 0;
+            position: relative;
+            height: 200px;
+        }
+
+        .coin-wrapper {
+            position: relative;
+            width: 140px;
+            height: 140px;
+            transform-style: preserve-3d;
+            transition: none;
+            z-index: 2;
+        }
+
+        .coin-shadow {
+            width: 100px;
+            height: 16px;
+            background: radial-gradient(ellipse, rgba(0, 0, 0, 0.7) 0%, transparent 80%);
+            border-radius: 50%;
+            transition: all 0.15s ease;
+            margin-top: -12px;
+            filter: blur(6px);
+            opacity: 0.7;
+            z-index: 1;
+        }
+
+        .coin-shadow.hidden {
+            opacity: 0;
+        }
+
+        .coin {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            position: relative;
+            transform-style: preserve-3d;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6);
+            will-change: transform;
+            transition: transform 0.1s ease;
+        }
+
+        .coin .coin-side {
+            backface-visibility: hidden;
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 52px;
+            font-weight: 800;
+            border: 6px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .coin .heads {
+            background: radial-gradient(circle at 35% 30%, #FFE066, #f59e0b);
+            color: #78350f;
+            box-shadow: inset -5px -5px 20px rgba(0, 0, 0, 0.2), inset 5px 5px 20px rgba(255, 215, 0, 0.3);
+            transform: rotateY(0deg);
+        }
+
+        .coin .tails {
+            background: radial-gradient(circle at 35% 30%, #d4dce8, #94a3b8);
+            color: #1e293b;
+            transform: rotateY(180deg);
+            box-shadow: inset -5px -5px 20px rgba(0, 0, 0, 0.15), inset 5px 5px 20px rgba(255, 255, 255, 0.2);
+        }
+
+        .coin.heads {
+            transform: rotateY(0deg);
+        }
+
+        .coin.tails {
+            transform: rotateY(180deg);
+        }
+
+        /* Glow ring */
+        .coin-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 200px;
+            height: 200px;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(234, 200, 55, 0.2) 0%, transparent 70%);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 0;
+        }
+
+        .coin-glow.active {
+            opacity: 1;
+            animation: pulseGlow 0.8s ease-in-out infinite alternate;
+        }
+
+        @keyframes pulseGlow {
+            0% {
+                transform: translate(-50%, -50%) scale(0.8);
+                opacity: 0.4;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1.3);
+                opacity: 1;
+            }
+        }
+
+        /* ===== FLIP UP ANIMATIONS ===== */
+        @keyframes flipUpHeads {
+            0% {
+                transform: rotateY(0deg) translateY(0px) scale(1);
+            }
+            10% {
+                transform: rotateY(180deg) translateY(-30px) scale(1.02);
+            }
+            20% {
+                transform: rotateY(360deg) translateY(-55px) scale(1.04);
+            }
+            30% {
+                transform: rotateY(540deg) translateY(-75px) scale(1.06);
+            }
+            40% {
+                transform: rotateY(720deg) translateY(-90px) scale(1.08);
+            }
+            50% {
+                transform: rotateY(900deg) translateY(-100px) scale(1.1);
+            }
+            60% {
+                transform: rotateY(1080deg) translateY(-105px) scale(1.11);
+            }
+            70% {
+                transform: rotateY(1260deg) translateY(-108px) scale(1.12);
+            }
+            80% {
+                transform: rotateY(1440deg) translateY(-105px) scale(1.11);
+            }
+            90% {
+                transform: rotateY(1620deg) translateY(-95px) scale(1.08);
+            }
+            100% {
+                transform: rotateY(1800deg) translateY(-80px) scale(1.05);
+            }
+        }
+
+        @keyframes flipUpTails {
+            0% {
+                transform: rotateY(0deg) translateY(0px) scale(1);
+            }
+            10% {
+                transform: rotateY(-180deg) translateY(-30px) scale(1.02);
+            }
+            20% {
+                transform: rotateY(-360deg) translateY(-55px) scale(1.04);
+            }
+            30% {
+                transform: rotateY(-540deg) translateY(-75px) scale(1.06);
+            }
+            40% {
+                transform: rotateY(-720deg) translateY(-90px) scale(1.08);
+            }
+            50% {
+                transform: rotateY(-900deg) translateY(-100px) scale(1.1);
+            }
+            60% {
+                transform: rotateY(-1080deg) translateY(-105px) scale(1.11);
+            }
+            70% {
+                transform: rotateY(-1260deg) translateY(-108px) scale(1.12);
+            }
+            80% {
+                transform: rotateY(-1440deg) translateY(-105px) scale(1.11);
+            }
+            90% {
+                transform: rotateY(-1620deg) translateY(-95px) scale(1.08);
+            }
+            100% {
+                transform: rotateY(-1800deg) translateY(-80px) scale(1.05);
+            }
+        }
+
+        /* ===== FLIP DOWN ANIMATIONS ===== */
+        @keyframes flipDownHeads {
+            0% {
+                transform: rotateY(1800deg) translateY(-80px) scale(1.05);
+            }
+            15% {
+                transform: rotateY(1800deg) translateY(-40px) scale(1.08);
+            }
+            30% {
+                transform: rotateY(1800deg) translateY(-5px) scale(1.1);
+            }
+            45% {
+                transform: rotateY(1800deg) translateY(25px) scale(1.12);
+            }
+            55% {
+                transform: rotateY(1800deg) translateY(45px) scale(1.14);
+            }
+            65% {
+                transform: rotateY(1800deg) translateY(58px) scale(1.15);
+            }
+            75% {
+                transform: rotateY(1800deg) translateY(65px) scale(1.16);
+            }
+            85% {
+                transform: rotateY(1800deg) translateY(58px) scale(1.12);
+            }
+            92% {
+                transform: rotateY(1800deg) translateY(45px) scale(1.06);
+            }
+            100% {
+                transform: rotateY(1800deg) translateY(35px) scale(1);
+            }
+        }
+
+        @keyframes flipDownTails {
+            0% {
+                transform: rotateY(-1800deg) translateY(-80px) scale(1.05);
+            }
+            15% {
+                transform: rotateY(-1800deg) translateY(-40px) scale(1.08);
+            }
+            30% {
+                transform: rotateY(-1800deg) translateY(-5px) scale(1.1);
+            }
+            45% {
+                transform: rotateY(-1800deg) translateY(25px) scale(1.12);
+            }
+            55% {
+                transform: rotateY(-1800deg) translateY(45px) scale(1.14);
+            }
+            65% {
+                transform: rotateY(-1800deg) translateY(58px) scale(1.15);
+            }
+            75% {
+                transform: rotateY(-1800deg) translateY(65px) scale(1.16);
+            }
+            85% {
+                transform: rotateY(-1800deg) translateY(58px) scale(1.12);
+            }
+            92% {
+                transform: rotateY(-1800deg) translateY(45px) scale(1.06);
+            }
+            100% {
+                transform: rotateY(-1800deg) translateY(35px) scale(1);
+            }
+        }
+
+        /* ===== BOUNCE ANIMATIONS ===== */
+        @keyframes bounceHeads {
+            0% {
+                transform: rotateY(1800deg) translateY(35px) scale(1);
+            }
+            10% {
+                transform: rotateY(1800deg) translateY(15px) scale(1.06);
+            }
+            20% {
+                transform: rotateY(1800deg) translateY(0px) scale(1.1);
+            }
+            30% {
+                transform: rotateY(1800deg) translateY(-10px) scale(1.12);
+            }
+            40% {
+                transform: rotateY(1800deg) translateY(-15px) scale(1.08);
+            }
+            50% {
+                transform: rotateY(1800deg) translateY(-8px) scale(1.04);
+            }
+            60% {
+                transform: rotateY(1800deg) translateY(0px) scale(1);
+            }
+            70% {
+                transform: rotateY(1800deg) translateY(-4px) scale(0.98);
+            }
+            80% {
+                transform: rotateY(1800deg) translateY(-8px) scale(1.01);
+            }
+            90% {
+                transform: rotateY(1800deg) translateY(-2px) scale(0.99);
+            }
+            100% {
+                transform: rotateY(1800deg) translateY(0px) scale(1);
+            }
+        }
+
+        @keyframes bounceTails {
+            0% {
+                transform: rotateY(-1800deg) translateY(35px) scale(1);
+            }
+            10% {
+                transform: rotateY(-1800deg) translateY(15px) scale(1.06);
+            }
+            20% {
+                transform: rotateY(-1800deg) translateY(0px) scale(1.1);
+            }
+            30% {
+                transform: rotateY(-1800deg) translateY(-10px) scale(1.12);
+            }
+            40% {
+                transform: rotateY(-1800deg) translateY(-15px) scale(1.08);
+            }
+            50% {
+                transform: rotateY(-1800deg) translateY(-8px) scale(1.04);
+            }
+            60% {
+                transform: rotateY(-1800deg) translateY(0px) scale(1);
+            }
+            70% {
+                transform: rotateY(-1800deg) translateY(-4px) scale(0.98);
+            }
+            80% {
+                transform: rotateY(-1800deg) translateY(-8px) scale(1.01);
+            }
+            90% {
+                transform: rotateY(-1800deg) translateY(-2px) scale(0.99);
+            }
+            100% {
+                transform: rotateY(-1800deg) translateY(0px) scale(1);
+            }
+        }
+
+        /* ===== ANIMATION CLASSES ===== */
+        .coin-wrapper.flip-up-heads {
+            animation: flipUpHeads 0.85s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        .coin-wrapper.flip-up-tails {
+            animation: flipUpTails 0.85s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        .coin-wrapper.flip-down-heads {
+            animation: flipDownHeads 0.75s cubic-bezier(0.2, 0, 0.6, 1) forwards;
+        }
+        .coin-wrapper.flip-down-tails {
+            animation: flipDownTails 0.75s cubic-bezier(0.2, 0, 0.6, 1) forwards;
+        }
+        .coin-wrapper.bounce-heads {
+            animation: bounceHeads 0.9s cubic-bezier(0.3, 0, 0.4, 1) forwards;
+        }
+        .coin-wrapper.bounce-tails {
+            animation: bounceTails 0.9s cubic-bezier(0.3, 0, 0.4, 1) forwards;
+        }
+
+        /* ===== PARTICLES ===== */
+        .particle-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            width: 8px;
+            height: 8px;
+            opacity: 1;
+            animation: particleBurst 0.8s ease-out forwards;
+        }
+
+        @keyframes particleBurst {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--tx), var(--ty)) scale(0);
+            }
+        }
+
+        /* ===== RESULT DISPLAY ===== */
+        .result-display {
+            text-align: center;
+            font-size: 22px;
+            font-weight: 700;
+            min-height: 36px;
+            font-family: 'Fredoka One', cursive;
+            margin: 4px 0 12px 0;
+        }
+
+        .result-display.win {
+            color: #14F195;
+        }
+        .result-display.lose {
+            color: #FF6B6B;
+        }
+
+        /* ===== BET CONTROLS ===== */
+        .bet-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .bet-controls .bet-input-wrap {
+            flex: 1;
+            min-width: 140px;
+            max-width: 200px;
+            display: flex;
+            align-items: center;
+            background: #0b0d14;
+            border: 2px solid #1e2028;
+            border-radius: 14px;
+            padding: 4px 4px 4px 16px;
+            transition: border-color 0.2s;
+        }
+
+        .bet-controls .bet-input-wrap:focus-within {
+            border-color: #eac837;
+        }
+
+        .bet-controls .bet-input-wrap label {
+            font-weight: 700;
+            color: #94a3b8;
+            font-size: 13px;
+            white-space: nowrap;
+            font-family: 'Fredoka One', cursive;
+            margin-right: 4px;
+        }
+
+        .bet-controls .bet-input-wrap input {
+            flex: 1;
+            padding: 10px 8px;
+            background: transparent;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            color: #e8edf5;
+            min-width: 0;
+            outline: none;
+        }
+
+        .bet-controls .bet-input-wrap input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        .bet-controls .bet-input-wrap input::-webkit-outer-spin-button,
+        .bet-controls .bet-input-wrap input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .bet-controls .bet-input-wrap .sol-label {
+            color: #6b7280;
+            font-weight: 600;
+            padding-right: 10px;
+            font-size: 13px;
+        }
+
+        .side-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .side-btn {
+            padding: 10px 18px;
+            background: #0b0d14;
+            border: 2px solid #1e2028;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            color: #94a3b8;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Fredoka One', cursive;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .side-btn:hover {
+            border-color: #eac837;
+            color: #e8edf5;
+        }
+
+        .side-btn.active {
+            border-color: #eac837;
+            color: #e8edf5;
+            background: rgba(234, 200, 55, 0.08);
+        }
+
+        .btn-bet {
+            padding: 10px 28px;
+            background: #eac837;
+            border: 2px solid #1e2028;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 16px;
+            color: #0b0d14;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Fredoka One', cursive;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-bet:hover {
+            transform: scale(0.96);
+            box-shadow: 4px 4px 0 #1e2028;
+        }
+
+        .btn-bet:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* ===== 2. LIVE BETS ===== */
+        .live-bets-wrap .card-content {
+            padding-bottom: 20px;
+        }
+
+        .live-table-wrap {
+            overflow-x: auto;
+            margin-top: 8px;
+        }
+
+        .live-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            table-layout: fixed;
+        }
+
+        .live-table thead th {
+            padding: 10px 14px;
+            background: #0b0d14;
+            border-bottom: 2px solid #eac837;
+            color: #eac837;
+            font-family: 'Fredoka One', cursive;
+            letter-spacing: 0.5px;
+            font-size: 13px;
+            text-transform: uppercase;
+            text-align: left;
+        }
+
+        .live-table thead th:first-child {
+            width: 50%;
+        }
+        .live-table thead th:nth-child(2) {
+            width: 25%;
+        }
+        .live-table thead th:last-child {
+            width: 25%;
+        }
+
+        .live-table tbody td {
+            padding: 10px 14px;
+            border-bottom: 1px solid #1e2028;
+            color: #e8edf5;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        .live-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .live-table .wallet-addr {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            color: #94a3b8;
+            background: #0b0d14;
+            padding: 2px 8px;
+            border-radius: 4px;
+            border: 1px solid #1e2028;
+            display: inline-block;
+            word-break: break-all;
+        }
+
+        .live-table .p-l {
+            font-weight: 700;
+        }
+
+        .live-table .p-l.win {
+            color: #14F195;
+        }
+        .live-table .p-l.lose {
+            color: #FF6B6B;
+        }
+
+        /* ===== 3. STATISTICS CONTAINER ===== */
+        .stats-wrap .card-content {
+            padding: 24px 28px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .stat-box {
+            background: #0b0d14;
+            border: 2px solid #1e2028;
+            border-radius: 16px;
+            padding: 16px 18px;
+            text-align: left;
+            transition: all 0.2s;
+        }
+
+        .stat-box:hover {
+            border-color: #eac837;
+        }
+
+        .stat-box .stat-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #94a3b8;
+            font-family: 'Fredoka One', cursive;
+        }
+
+        .stat-box .stat-value-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .stat-box .stat-value-wrap .sol-icon {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .stat-box .stat-value-wrap .stat-value {
+            font-size: 22px;
+            font-weight: 700;
+            color: #e8edf5;
+            font-family: 'Fredoka One', cursive;
+        }
+
+        .stat-box .stat-value-wrap .stat-value .sub {
+            font-size: 14px;
+            color: #6b7280;
+            font-weight: 400;
+        }
+
+        .stat-box .stat-value-wrap .stat-value.green {
+            color: #14F195;
+        }
+
+        /* ===== MODAL (Fixed) ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            padding: 20px;
+        }
+
+        .modal-overlay.hidden {
+            display: none;
+        }
+
+        .modal-card {
+            max-width: 440px;
+            width: 100%;
+            position: relative;
+        }
+
+        .modal-card .card-border {
+            position: absolute;
+            inset: 0;
+            background: #eac837;
+            border-radius: 24px;
+            border: 2px dashed #1e2028;
+        }
+
+        .modal-card .card-content {
+            position: relative;
+            background: #14171c;
+            border-radius: 24px;
+            border: 2px solid #1e2028;
+            padding: 40px 36px 32px;
+            transform: translate(-8px, -8px);
+            box-shadow: 8px 8px 0 #eac837;
+            text-align: center;
+        }
+
+        .modal-card .card-content h2 {
+            font-family: 'Fredoka One', cursive;
+            font-size: 30px;
+            color: #eac837;
+            margin-bottom: 12px;
+        }
+
+        .modal-card .card-content .modal-subtitle {
+            font-size: 16px;
+            line-height: 1.7;
+            color: #e8edf5;
+            margin-bottom: 8px;
+        }
+
+        .modal-card .card-content .modal-subtitle strong {
+            color: #eac837;
+        }
+
+        .btn-modal {
+            background: #eac837;
+            border: 2px solid #1e2028;
+            border-radius: 30px;
+            padding: 14px 56px;
+            font-family: 'Fredoka One', cursive;
+            font-size: 18px;
+            color: #0b0d14;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-modal:hover {
+            transform: scale(0.96);
+            box-shadow: 4px 4px 0 #1e2028;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            text-align: center;
+            padding: 20px 20px 10px;
+            border-top: 2px solid #1e2028;
+            background: #0b0d14;
+            color: #e8edf5;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .footer .socials {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 8px;
+        }
+
+        .footer .socials a {
+            color: #e8edf5;
+            font-size: 28px;
+            transition: all 0.2s;
+            background: #14171c;
+            width: 56px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            border: 2px solid #1e2028;
+            text-decoration: none !important;
+        }
+
+        .footer .socials a:hover {
+            background: #eac837;
+            color: #0b0d14;
+            border-color: #eac837;
+        }
+
+        .footer .copy {
+            margin-top: 8px;
+            font-weight: 400;
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .topbar {
+                padding: 12px 20px;
+            }
+            .topbar-left .brand {
+                font-size: 18px;
+            }
+            .topbar-center {
+                padding: 4px 12px 4px 10px;
+            }
+            .topbar-center .balance {
+                font-size: 15px;
+                min-width: 40px;
+            }
+            .topbar-center .balance-label {
+                font-size: 11px;
+            }
+            .container {
+                padding: 16px 16px 30px;
+                max-width: 100%;
+            }
+            .card-content {
+                padding: 24px 20px;
+            }
+            .coinflip-main .card-content {
+                padding: 24px 20px 20px;
+                min-height: 380px;
+            }
+            .coin-wrapper {
+                width: 120px;
+                height: 120px;
+            }
+            .coin {
+                width: 120px;
+                height: 120px;
+            }
+            .coin .coin-side {
+                font-size: 40px;
+            }
+            .coin-shadow {
+                width: 80px;
+                height: 12px;
+            }
+            .coin-container {
+                height: 170px;
+            }
+            .bet-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .bet-controls .bet-input-wrap {
+                max-width: 100%;
+                flex: none;
+            }
+            .side-btns {
+                justify-content: center;
+            }
+            .btn-bet {
+                justify-content: center;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+            }
+            .stats-wrap .card-content {
+                padding: 20px;
+            }
+            .stat-box .stat-value-wrap .stat-value {
+                font-size: 20px;
+            }
+            .stat-box .stat-value-wrap .sol-icon {
+                width: 18px;
+                height: 18px;
+            }
+            .result-display {
+                font-size: 18px;
+                min-height: 28px;
+            }
+            .modal-card .card-content {
+                padding: 32px 24px 28px;
+            }
+            .modal-card .card-content h2 {
+                font-size: 26px;
+            }
+            .footer .socials a {
+                width: 48px;
+                height: 48px;
+                font-size: 24px;
+            }
+            .live-table thead th,
+            .live-table tbody td {
+                padding: 8px 10px;
+                font-size: 12px;
+            }
+            .live-table .wallet-addr {
+                font-size: 10px;
+                padding: 2px 6px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .topbar-left .brand span {
+                display: none;
+            }
+            .topbar-center .balance-label {
+                display: none;
+            }
+            .coin-wrapper {
+                width: 100px;
+                height: 100px;
+            }
+            .coin {
+                width: 100px;
+                height: 100px;
+            }
+            .coin .coin-side {
+                font-size: 32px;
+            }
+            .coin-container {
+                height: 150px;
+            }
+            .coin-shadow {
+                width: 60px;
+                height: 10px;
+            }
+            .coinflip-main .card-content {
+                min-height: 340px;
+                padding: 20px 16px;
+            }
+            .result-display {
+                font-size: 16px;
+                min-height: 24px;
+            }
+            .modal-card .card-content {
+                padding: 24px 16px 20px;
+            }
+            .modal-card .card-content h2 {
+                font-size: 22px;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            .btn-modal {
+                padding: 12px 36px;
+                font-size: 16px;
+            }
+            .side-btn {
+                padding: 8px 12px;
+                font-size: 12px;
+            }
+            .btn-bet {
+                padding: 8px 20px;
+                font-size: 14px;
+            }
+            .stat-box .stat-value-wrap .sol-icon {
+                width: 16px;
+                height: 16px;
+            }
+            .stat-box .stat-value-wrap .stat-value {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== TOP BAR ===== -->
+    <header class="topbar">
+        <div class="topbar-clouds">
+            <div class="cloud"></div><div class="cloud"></div><div class="cloud"></div>
+            <div class="cloud"></div><div class="cloud"></div><div class="cloud"></div>
+            <div class="cloud"></div><div class="cloud"></div><div class="cloud"></div>
+            <div class="cloud"></div><div class="cloud"></div><div class="cloud"></div>
+            <div class="cloud"></div><div class="cloud"></div><div class="cloud"></div>
+            <div class="cloud"></div><div class="cloud"></div><div class="cloud"></div>
+            <div class="cloud"></div><div class="cloud"></div><div class="cloud"></div>
+            <div class="cloud"></div><div class="cloud"></div><div class="cloud"></div>
+        </div>
+
+        <div class="topbar-left">
+            <!-- Solana SVG Logo -->
+            <svg class="sol-logo" viewBox="0 0 397.7 311.7" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M64.6 237.9c2.4-2.4 5.7-3.8 9.2-3.8h317.4c5.8 0 8.7 7 4.6 11.1l-62.7 62.7c-2.4 2.4-5.7 3.8-9.2 3.8H6.5c-5.8 0-8.7-7-4.6-11.1L64.6 237.9z" fill="url(#solGradTop)"/>
+                <path d="M64.6 3.8C67.1 1.4 70.4 0 73.8 0h317.4c5.8 0 8.7 7 4.6 11.1l-62.7 62.7c-2.4 2.4-5.7 3.8-9.2 3.8H6.5c-5.8 0-8.7-7-4.6-11.1L64.6 3.8z" fill="url(#solGradTop2)"/>
+                <path d="M333.1 120.1c-2.4-2.4-5.7-3.8-9.2-3.8H6.5c-5.8 0-8.7 7-4.6 11.1l62.7 62.7c2.4 2.4 5.7 3.8 9.2 3.8h317.4c5.8 0 8.7-7 4.6-11.1L333.1 120.1z" fill="url(#solGradTop3)"/>
+                <defs>
+                    <linearGradient id="solGradTop" x1="360.8791" y1="351.4553" x2="141.213" y2="-69.2936" gradientTransform="matrix(1 0 0 -1 0 314)">
+                        <stop offset="0" stop-color="#00FFA3"/><stop offset="1" stop-color="#DC1FFF"/>
+                    </linearGradient>
+                    <linearGradient id="solGradTop2" x1="264.8291" y1="401.6014" x2="45.163" y2="-19.1475" gradientTransform="matrix(1 0 0 -1 0 314)">
+                        <stop offset="0" stop-color="#00FFA3"/><stop offset="1" stop-color="#DC1FFF"/>
+                    </linearGradient>
+                    <linearGradient id="solGradTop3" x1="312.5484" y1="376.688" x2="92.8822" y2="-44.061" gradientTransform="matrix(1 0 0 -1 0 314)">
+                        <stop offset="0" stop-color="#00FFA3"/><stop offset="1" stop-color="#DC1FFF"/>
+                    </linearGradient>
+                </defs>
+            </svg>
+            <span class="brand">SolCasino <span>· Coinflip</span></span>
+        </div>
+
+        <div class="topbar-center" id="balanceClick">
+            <span class="balance-label">Balance:</span>
+            <span class="balance" id="balanceDisplay">0.00</span>
+            <span class="sol-symbol">◎</span>
+            <span class="wallet-icon"><i class="fas fa-wallet"></i></span>
+        </div>
+
+        <div class="topbar-right">
+            <button class="btn-connect" id="connectBtn"><i class="fas fa-plug"></i> Connect Wallet</button>
+        </div>
+    </header>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <div class="container">
+
+        <!-- ===== 1. COINFLIP MAIN (BIG RECTANGLE) ===== -->
+        <div class="card-wrap coinflip-main">
+            <div class="card-border"></div>
+            <div class="card-content">
+                <div class="label">Flip a Coin</div>
+
+                <div class="coin-container" id="coinContainer">
+                    <div class="coin-glow" id="coinGlow"></div>
+                    <div class="coin-wrapper" id="coinWrapper">
+                        <div class="coin heads" id="coinElement">
+                            <div class="coin-side heads">✦</div>
+                            <div class="coin-side tails">✦</div>
+                        </div>
+                    </div>
+                    <div class="coin-shadow" id="coinShadow"></div>
+                    <div class="particle-container" id="particleContainer"></div>
+                </div>
+
+                <div class="result-display" id="resultDisplay">Place your bet!</div>
+
+                <div class="bet-controls">
+                    <div class="bet-input-wrap">
+                        <label>Bet</label>
+                        <input type="number" id="betAmount" step="0.001" min="0.001" value="0.10" />
+                        <span class="sol-label">◎</span>
+                    </div>
+
+                    <div class="side-btns">
+                        <button class="side-btn active" data-side="heads"><i class="fas fa-circle" style="color:#FFD93D; font-size:12px;"></i> Heads</button>
+                        <button class="side-btn" data-side="tails"><i class="fas fa-circle" style="color:#94a3b8; font-size:12px;"></i> Tails</button>
+                    </div>
+
+                    <button class="btn-bet" id="betBtn"><i class="fas fa-arrow-right"></i> Bet</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 2. LIVE BETS ===== -->
+        <div class="card-wrap live-bets-wrap">
+            <div class="card-border"></div>
+            <div class="card-content" style="padding-bottom:20px;">
+                <div class="label" style="margin-bottom:8px;">Live Bets</div>
+                <div class="live-table-wrap">
+                    <table class="live-table">
+                        <thead>
+                            <tr><th>Wallet</th><th>Bet</th><th>P/L</th></tr>
+                        </thead>
+                        <tbody id="liveBetsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== 3. STATISTICS CONTAINER ===== -->
+        <div class="card-wrap stats-wrap">
+            <div class="card-border"></div>
+            <div class="card-content">
+                <div class="label" style="margin-bottom:12px;">Statistics</div>
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-label">Pool Balance</div>
+                        <div class="stat-value-wrap">
+                            <svg class="sol-icon" viewBox="0 0 397.7 311.7" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M64.6 237.9c2.4-2.4 5.7-3.8 9.2-3.8h317.4c5.8 0 8.7 7 4.6 11.1l-62.7 62.7c-2.4 2.4-5.7 3.8-9.2 3.8H6.5c-5.8 0-8.7-7-4.6-11.1L64.6 237.9z" fill="url(#solGradStat1)"/>
+                                <path d="M64.6 3.8C67.1 1.4 70.4 0 73.8 0h317.4c5.8 0 8.7 7 4.6 11.1l-62.7 62.7c-2.4 2.4-5.7 3.8-9.2 3.8H6.5c-5.8 0-8.7-7-4.6-11.1L64.6 3.8z" fill="url(#solGradStat2)"/>
+                                <path d="M333.1 120.1c-2.4-2.4-5.7-3.8-9.2-3.8H6.5c-5.8 0-8.7 7-4.6 11.1l62.7 62.7c2.4 2.4 5.7 3.8 9.2 3.8h317.4c5.8 0 8.7-7 4.6-11.1L333.1 120.1z" fill="url(#solGradStat3)"/>
+                                <defs>
+                                    <linearGradient id="solGradStat1" x1="360.8791" y1="351.4553" x2="141.213" y2="-69.2936" gradientTransform="matrix(1 0 0 -1 0 314)"><stop offset="0" stop-color="#00FFA3"/><stop offset="1" stop-color="#DC1FFF"/></linearGradient>
+                                    <linearGradient id="solGradStat2" x1="264.8291" y1="401.6014" x2="45.163" y2="-19.1475" gradientTransform="matrix(1 0 0 -1 0 314)"><stop offset="0" stop-color="#00FFA3"/><stop offset="1" stop-color="#DC1FFF"/></linearGradient>
+                                    <linearGradient id="solGradStat3" x1="312.5484" y1="376.688" x2="92.8822" y2="-44.061" gradientTransform="matrix(1 0 0 -1 0 314)"><stop offset="0" stop-color="#00FFA3"/><stop offset="1" stop-color="#DC1FFF"/></linearGradient>
+                                </defs>
+                            </svg>
+                            <span class="stat-value green" id="poolBalance">100.00</span>
+                        </div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Total Wagered</div>
+                        <div class="stat-value-wrap">
+                            <svg class="sol-icon" viewBox="0 0 397.7 311.7" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M64.6 237.9c2.4-2.4 5.7-3.8 9.2-3.8h317.4c5.8 0 8.7 7 4.6 11.1l-62.7 62.7c-2.4 2.4-5.7 3.8-9.2 3.8H6.5c-5.8 0-8.7-7-4.6-11.1L64.6 237.9z" fill="url(#solGradStat4)"/>
+                                <path d="M64.6 3.8C67.1 1.4 70.4 0 73.8 0h317.4c5.8 0 8.7 7 4.6 11.1l-62.7 62.7c-2.4 2.4-5.7 3.8-9.2 3.8H6.5c-5.8 0-8.7-7-4.6-11.1L64.6 3.8z" fill="url(#solGradStat5)"/>
+                                <path d="M333.1 120.1c-2.4-2.4-5.7-3.8-9.2-3.8H6.5c-5.8 0-8.7 7-4.6 11.1l62.7 62.7c2.4 2.4 5.7 3.8 9.2 3.8h317.4c5.8 0 8.7-7 4.6-11.1L333.1 120.1z" fill="url(#solGradStat6)"/>
+                                <defs>
+                                    <linearGradient id="solGradStat4" x1="360.8791" y1="351.4553" x2="141.213" y2="-69.2936" gradientTransform="matrix(1 0 0 -1 0 314)"><stop offset="0" stop-color="#00FFA3"/><stop offset="1" stop-color="#DC1FFF"/></linearGradient>
+                                    <linearGradient id="solGradStat5" x1="264.8291" y1="401.6014" x2="45.163" y2="-19.1475" gradientTransform="matrix(1 0 0 -1 0 314)"><stop offset="0" stop-color="#00FFA3"/><stop offset="1" stop-color="#DC1FFF"/></linearGradient>
+                                    <linearGradient id="solGradStat6" x1="312.5484" y1="376.688" x2="92.8822" y2="-44.061" gradientTransform="matrix(1 0 0 -1 0 314)"><stop offset="0" stop-color="#00FFA3"/><stop offset="1" stop-color="#DC1FFF"/></linearGradient>
+                                </defs>
+                            </svg>
+                            <span class="stat-value" id="totalWagered">0.00</span>
+                        </div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Token Price</div>
+                        <div class="stat-value-wrap">
+                            <svg class="sol-icon" viewBox="0 0 397.7 311.7" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M64.6 237.9c2.4-2.4 5.7-3.8 9.2-3.8h317.4c5.8 0 8.7 7 4.6 11.1l-62.7 62.7c-2.4 2.4-5.7 3.8-9.2 3.8H6.5c-5.8 0-8.7-7-4.6-11.1L64.6 237.9z" fill="url(#solGradStat7)"/>
+                                <path d="M64.6 3.8C67.1 1.4 70.4 0 73.8 0h317.4c5.8 0 8.7 7 4.6 11.1l-62.7 62.7c-2.4 2.4-5.7 3.8-9.2 3.8H6.5c-5.8 0-8.7-7-4.6-11.1L64.6 3.8z" fill="url(#solGradStat8)"/>
+                                <path d="M333.1 120.1c-2.4-2.4-5.7-3.8-9.2-3.8H6.5c-5.8 0-8.7 7-4.6 11.1l62.7 62.7c2.4 2.4 5.7 3.8 9.2 3.8h317.4c5.8 0 8.7-7 4.6-11.1L333.1 120.1z" fill="url(#solGradStat9)"/>
+                                <defs>
+                                    <linearGradient id="solGradStat7" x1="360.8791" y1="351.4553" x2="141.213" y2="-69.2936" gradientTransform="matrix(1 0 0 -1 0 314)"><stop offset="0" stop-color="#00FFA3"/><stop offset="1" stop-color="#DC1FFF"/></linearGradient>
+                                    <linearGradient id="solGradStat8" x1="264.8291" y1="401.6014" x2="45.163" y2="-19.1475" gradientTransform="matrix(1 0 0 -1 0 314)"><stop offset="0" stop-color="#00FFA3"/><stop offset="1" stop-color="#DC1FFF"/></linearGradient>
+                                    <linearGradient id="solGradStat9" x1="312.5484" y1="376.688" x2="92.8822" y2="-44.061" gradientTransform="matrix(1 0 0 -1 0 314)"><stop offset="0" stop-color="#00FFA3"/><stop offset="1" stop-color="#DC1FFF"/></linearGradient>
+                                </defs>
+                            </svg>
+                            <span class="stat-value" id="tokenPrice">0.00909</span>
+                        </div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">Total Bets</div>
+                        <div class="stat-value-wrap">
+                            <span class="stat-value" id="totalBets">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== FOOTER ===== -->
+        <div class="footer">
+            <div class="socials">
+                <a href="#" aria-label="Discord"><i class="fab fa-discord"></i></a>
+                <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+            </div>
+            <div class="copy">© 2026 SolCasino — Built on Solana</div>
+        </div>
+
+    </div>
+
+    <!-- ===== WALLET MODAL ===== -->
+    <div id="walletModal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="card-border"></div>
+            <div class="card-content">
+                <div class="modal-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                    <h2 style="font-family:'Fredoka One',cursive; font-size:22px; color:#e8edf5;"><i class="fas fa-wallet" style="color:#eac837;"></i> Wallet</h2>
+                    <button class="modal-close" id="modalClose" style="background:transparent; border:none; color:#94a3b8; font-size:24px; cursor:pointer;"><i class="fas fa-times"></i></button>
+                </div>
+
+                <div class="modal-tabs" style="display:flex; gap:4px; background:#0b0d14; border-radius:12px; padding:4px; margin-bottom:20px; border:2px solid #1e2028;">
+                    <button class="modal-tab active" data-tab="deposit" style="flex:1; padding:10px; background:transparent; border:none; border-radius:10px; font-weight:700; font-size:14px; color:#94a3b8; cursor:pointer; font-family:'Fredoka One',cursive;">Deposit</button>
+                    <button class="modal-tab" data-tab="withdraw" style="flex:1; padding:10px; background:transparent; border:none; border-radius:10px; font-weight:700; font-size:14px; color:#94a3b8; cursor:pointer; font-family:'Fredoka One',cursive;">Withdraw</button>
+                </div>
+
+                <div class="modal-body" id="modalBody">
+                    <div class="modal-balance" style="font-size:14px; color:#94a3b8; margin-bottom:14px; text-align:center;">
+                        Balance: <strong id="modalBalance" style="color:#e8edf5; font-family:'Fredoka One',cursive; font-size:18px;">0.00</strong> ◎
+                    </div>
+
+                    <div id="depositContent">
+                        <div class="input-group" style="display:flex; align-items:center; background:#0b0d14; border:2px solid #1e2028; border-radius:14px; padding:4px 4px 4px 16px; margin-bottom:14px;">
+                            <label style="font-weight:700; color:#94a3b8; font-size:14px; font-family:'Fredoka One',cursive;">Amount</label>
+                            <input type="number" id="depositAmount" step="0.01" min="0.01" value="1.00" placeholder="0.00" style="flex:1; padding:14px 16px; background:transparent; border:none; font-size:16px; font-weight:600; color:#e8edf5; outline:none;" />
+                            <span style="color:#6b7280; font-weight:600; padding-right:10px;">◎</span>
+                        </div>
+                        <button class="btn-modal-action" id="depositBtn" style="width:100%; padding:14px; background:#eac837; border:2px solid #1e2028; border-radius:14px; font-weight:700; font-size:16px; color:#0b0d14; cursor:pointer; font-family:'Fredoka One',cursive; display:flex; align-items:center; justify-content:center; gap:8px;"><i class="fas fa-arrow-down"></i> Send SOL</button>
+                        <div class="error-msg" id="depositError" style="color:#FF6B6B; font-size:13px; font-weight:600; margin-top:6px; text-align:center; min-height:20px;"></div>
+                    </div>
+
+                    <div id="withdrawContent" style="display:none;">
+                        <div class="input-group" style="display:flex; align-items:center; background:#0b0d14; border:2px solid #1e2028; border-radius:14px; padding:4px 4px 4px 16px; margin-bottom:14px;">
+                            <label style="font-weight:700; color:#94a3b8; font-size:14px; font-family:'Fredoka One',cursive;">Amount</label>
+                            <input type="number" id="withdrawAmount" step="0.01" min="0.01" value="1.00" placeholder="0.00" style="flex:1; padding:14px 16px; background:transparent; border:none; font-size:16px; font-weight:600; color:#e8edf5; outline:none;" />
+                            <span style="color:#6b7280; font-weight:600; padding-right:10px;">◎</span>
+                        </div>
+                        <button class="btn-modal-action" id="withdrawBtn" style="width:100%; padding:14px; background:#eac837; border:2px solid #1e2028; border-radius:14px; font-weight:700; font-size:16px; color:#0b0d14; cursor:pointer; font-family:'Fredoka One',cursive; display:flex; align-items:center; justify-content:center; gap:8px;"><i class="fas fa-arrow-up"></i> Receive SOL</button>
+                        <div class="error-msg" id="withdrawError" style="color:#FF6B6B; font-size:13px; font-weight:600; margin-top:6px; text-align:center; min-height:20px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 18+ DISCLAIMER MODAL ===== -->
+    <div id="disclaimerModal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="card-border"></div>
+            <div class="card-content">
+                <h2>🎰 Welcome to SolCasino</h2>
+                <p class="modal-subtitle">
+                    <strong>⚠️ 18+ Only.</strong> Please gamble responsibly — set limits and know when to stop.
+                </p>
+                <button class="btn-modal" id="disclaimerBtn">I Understand</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ================================================================
+        // STATE
+        // ================================================================
+        let walletConnected = false;
+        let walletAddress = '9WzDXwRq...p3qR';
+        let balance = 0.00;
+        let isFlipping = false;
+        let selectedSide = 'heads';
+
+        let poolSol = 100.00;
+        const poolTokens = 11000;
+        const multiplier = 1.96;
+        let totalWagered = 0;
+        let totalBetsCount = 0;
+
+        let liveBets = [];
+
+        // ─── DOM REFS ───
+        const connectBtn = document.getElementById('connectBtn');
+        const balanceDisplay = document.getElementById('balanceDisplay');
+        const balanceClick = document.getElementById('balanceClick');
+        const walletModal = document.getElementById('walletModal');
+        const modalClose = document.getElementById('modalClose');
+        const modalBalance = document.getElementById('modalBalance');
+        const depositContent = document.getElementById('depositContent');
+        const withdrawContent = document.getElementById('withdrawContent');
+        const depositAmount = document.getElementById('depositAmount');
+        const withdrawAmount = document.getElementById('withdrawAmount');
+        const depositBtn = document.getElementById('depositBtn');
+        const withdrawBtn = document.getElementById('withdrawBtn');
+        const depositError = document.getElementById('depositError');
+        const withdrawError = document.getElementById('withdrawError');
+
+        const coinWrapper = document.getElementById('coinWrapper');
+        const coinElement = document.getElementById('coinElement');
+        const coinShadow = document.getElementById('coinShadow');
+        const coinGlow = document.getElementById('coinGlow');
+        const particleContainer = document.getElementById('particleContainer');
+        const resultDisplay = document.getElementById('resultDisplay');
+        const betAmount = document.getElementById('betAmount');
+        const sideBtns = document.querySelectorAll('.side-btn');
+        const betBtn = document.getElementById('betBtn');
+        const liveBetsBody = document.getElementById('liveBetsBody');
+        const tokenPriceEl = document.getElementById('tokenPrice');
+        const poolBalanceEl = document.getElementById('poolBalance');
+        const totalWageredEl = document.getElementById('totalWagered');
+        const totalBetsEl = document.getElementById('totalBets');
+
+        const disclaimerModal = document.getElementById('disclaimerModal');
+        const disclaimerBtn = document.getElementById('disclaimerBtn');
+
+        // ─── DISCLAIMER ───
+        disclaimerBtn.addEventListener('click', () => {
+            disclaimerModal.classList.add('hidden');
+        });
+
+        // ─── WALLET CONNECT ───
+        connectBtn.addEventListener('click', function() {
+            this.classList.toggle('connected');
+            walletConnected = this.classList.contains('connected');
+            if (walletConnected) {
+                this.innerHTML = '<i class="fas fa-check-circle"></i> 9WzDXw...p3qR';
+                balanceClick.classList.add('visible');
+                const saved = localStorage.getItem('solcasino_balance');
+                if (saved !== null) {
+                    balance = parseFloat(saved);
+                } else {
+                    balance = 0.00;
+                }
+                updateBalanceDisplay();
+            } else {
+                this.innerHTML = '<i class="fas fa-plug"></i> Connect Wallet';
+                balanceClick.classList.remove('visible');
+                localStorage.setItem('solcasino_balance', balance.toString());
+            }
+        });
+
+        // ─── BALANCE CLICK ───
+        balanceClick.addEventListener('click', function() {
+            if (!walletConnected) {
+                alert('Please connect your wallet first.');
+                return;
+            }
+            modalBalance.textContent = balance.toFixed(2);
+            walletModal.classList.remove('hidden');
+            depositError.textContent = '';
+            withdrawError.textContent = '';
+            document.querySelector('.modal-tab.active').classList.remove('active');
+            document.querySelector('[data-tab="deposit"]').classList.add('active');
+            depositContent.style.display = 'block';
+            withdrawContent.style.display = 'none';
+        });
+
+        modalClose.addEventListener('click', () => { walletModal.classList.add('hidden'); });
+        walletModal.addEventListener('click', function(e) {
+            if (e.target === this) walletModal.classList.add('hidden');
+        });
+
+        // ─── MODAL TABS ───
+        document.querySelectorAll('.modal-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                const tabName = this.dataset.tab;
+                if (tabName === 'deposit') {
+                    depositContent.style.display = 'block';
+                    withdrawContent.style.display = 'none';
+                    depositError.textContent = '';
+                } else {
+                    depositContent.style.display = 'none';
+                    withdrawContent.style.display = 'block';
+                    withdrawError.textContent = '';
+                }
+            });
+        });
+
+        // ─── DEPOSIT ───
+        depositBtn.addEventListener('click', function() {
+            const amount = parseFloat(depositAmount.value);
+            if (isNaN(amount) || amount <= 0) {
+                depositError.textContent = 'Enter a valid amount.';
+                return;
+            }
+            balance += amount;
+            updateBalanceDisplay();
+            modalBalance.textContent = balance.toFixed(2);
+            depositError.textContent = '✅ Deposit successful!';
+            depositError.style.color = '#14F195';
+            setTimeout(() => {
+                depositError.textContent = '';
+                depositError.style.color = '#FF6B6B';
+            }, 3000);
+            localStorage.setItem('solcasino_balance', balance.toString());
+            depositAmount.value = '';
+        });
+
+        // ─── WITHDRAW ───
+        withdrawBtn.addEventListener('click', function() {
+            const amount = parseFloat(withdrawAmount.value);
+            if (isNaN(amount) || amount <= 0) {
+                withdrawError.textContent = 'Enter a valid amount.';
+                return;
+            }
+            if (amount > balance) {
+                withdrawError.textContent = 'Insufficient balance.';
+                return;
+            }
+            balance -= amount;
+            updateBalanceDisplay();
+            modalBalance.textContent = balance.toFixed(2);
+            withdrawError.textContent = '✅ Withdrawal successful!';
+            withdrawError.style.color = '#14F195';
+            setTimeout(() => {
+                withdrawError.textContent = '';
+                withdrawError.style.color = '#FF6B6B';
+            }, 3000);
+            localStorage.setItem('solcasino_balance', balance.toString());
+            withdrawAmount.value = '';
+        });
+
+        // ─── UPDATE BALANCE ───
+        function updateBalanceDisplay() {
+            balanceDisplay.textContent = balance.toFixed(2);
+        }
+
+        // ─── SIDE SELECTOR ───
+        sideBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                sideBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                selectedSide = this.dataset.side;
+                if (selectedSide === 'heads') {
+                    coinElement.className = 'coin heads';
+                } else {
+                    coinElement.className = 'coin tails';
+                }
+            });
+        });
+
+        // ─── UPDATE STATS ───
+        function updateStats() {
+            const price = Math.max(0, poolSol / poolTokens);
+            tokenPriceEl.textContent = price.toFixed(5);
+            poolBalanceEl.textContent = Math.max(0, poolSol).toFixed(2);
+            totalWageredEl.textContent = totalWagered.toFixed(2);
+            totalBetsEl.textContent = totalBetsCount;
+        }
+
+        // ─── RENDER LIVE BETS ───
+        function renderLiveBets() {
+            liveBetsBody.innerHTML = '';
+            if (liveBets.length === 0) {
+                liveBetsBody.innerHTML =
+                    '<tr><td colspan="3" style="text-align:center; color:#6b7280; padding:16px;">No bets yet</td></tr>';
+                return;
+            }
+            liveBets.forEach(bet => {
+                const tr = document.createElement('tr');
+                const pnlClass = bet.pnl >= 0 ? 'win' : 'lose';
+                const pnlSign = bet.pnl >= 0 ? '+' : '';
+                tr.innerHTML = `
+                        <td><span class="wallet-addr">${bet.wallet}</span></td>
+                        <td>${bet.amount.toFixed(3)} ◎</td>
+                        <td class="p-l ${pnlClass}">${pnlSign}${bet.pnl.toFixed(3)} ◎</td>
+                    `;
+                liveBetsBody.appendChild(tr);
+            });
+        }
+
+        // ─── PARTICLE SYSTEM ───
+        function burstParticles(x, y, count = 24) {
+            const container = particleContainer;
+            const colors = ['#eac837', '#14F195', '#FF6B6B', '#ffffff', '#9945FF'];
+            for (let i = 0; i < count; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                const angle = Math.random() * 2 * Math.PI;
+                const distance = 60 + Math.random() * 130;
+                const tx = Math.cos(angle) * distance;
+                const ty = Math.sin(angle) * distance - 30;
+                particle.style.setProperty('--tx', tx + 'px');
+                particle.style.setProperty('--ty', ty + 'px');
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.width = (4 + Math.random() * 8) + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                particle.style.animationDuration = (0.6 + Math.random() * 0.4) + 's';
+                container.appendChild(particle);
+                setTimeout(() => particle.remove(), 1200);
+            }
+        }
+
+        // ─── COIN FLIP ANIMATION ENGINE ───
+        function animateCoinFlip(resultSide, callback) {
+            coinWrapper.classList.remove(
+                'flip-up-heads', 'flip-up-tails',
+                'flip-down-heads', 'flip-down-tails',
+                'bounce-heads', 'bounce-tails'
+            );
+            coinGlow.classList.remove('active');
+            void coinWrapper.offsetHeight;
+
+            coinGlow.classList.add('active');
+            coinShadow.classList.add('hidden');
+
+            if (resultSide === 'heads') {
+                coinWrapper.classList.add('flip-up-heads');
+            } else {
+                coinWrapper.classList.add('flip-up-tails');
+            }
+
+            const flipUpDuration = 850;
+            setTimeout(() => {
+                coinWrapper.classList.remove('flip-up-heads', 'flip-up-tails');
+
+                if (resultSide === 'heads') {
+                    coinElement.className = 'coin heads';
+                } else {
+                    coinElement.className = 'coin tails';
+                }
+
+                void coinWrapper.offsetHeight;
+
+                if (resultSide === 'heads') {
+                    coinWrapper.classList.add('flip-down-heads');
+                } else {
+                    coinWrapper.classList.add('flip-down-tails');
+                }
+
+                const flipDownDuration = 750;
+                setTimeout(() => {
+                    coinWrapper.classList.remove('flip-down-heads', 'flip-down-tails');
+
+                    const rect = coinWrapper.getBoundingClientRect();
+                    const cx = rect.left + rect.width / 2;
+                    const cy = rect.top + rect.height / 2;
+                    burstParticles(cx, cy, 30);
+
+                    void coinWrapper.offsetHeight;
+
+                    if (resultSide === 'heads') {
+                        coinWrapper.classList.add('bounce-heads');
+                    } else {
+                        coinWrapper.classList.add('bounce-tails');
+                    }
+
+                    const bounceDuration = 900;
+                    setTimeout(() => {
+                        coinWrapper.classList.remove('bounce-heads', 'bounce-tails');
+                        coinGlow.classList.remove('active');
+                        coinShadow.classList.remove('hidden');
+
+                        if (resultSide === 'heads') {
+                            coinElement.className = 'coin heads';
+                        } else {
+                            coinElement.className = 'coin tails';
+                        }
+
+                        callback();
+                    }, bounceDuration);
+
+                }, flipDownDuration);
+
+            }, flipUpDuration);
+        }
+
+        // ─── FLIP COIN ───
+        function flipCoin() {
+            if (isFlipping) return;
+            if (!walletConnected) {
+                alert('Please connect your wallet first.');
+                return;
+            }
+            const bet = parseFloat(betAmount.value);
+            if (isNaN(bet) || bet <= 0) {
+                alert('Enter a valid bet amount.');
+                return;
+            }
+            if (bet > balance) {
+                alert('Insufficient balance!');
+                return;
+            }
+
+            // Deduct bet
+            balance -= bet;
+            totalWagered += bet;
+            totalBetsCount++;
+            updateBalanceDisplay();
+            localStorage.setItem('solcasino_balance', balance.toString());
+
+            // Determine win (50% chance)
+            const roll = Math.random() * 100;
+            const win = roll < 50;
+
+            let pnl = 0;
+            let resultText = '';
+            let resultClass = '';
+            const side = selectedSide;
+            const resultSide = win ? side : (side === 'heads' ? 'tails' : 'heads');
+
+            if (win) {
+                pnl = bet * multiplier - bet;
+                balance += bet * multiplier;
+                resultText = `🎉 You won! +${pnl.toFixed(3)} ◎`;
+                resultClass = 'win';
+            } else {
+                pnl = -bet;
+                resultText = `😞 You lost. -${bet.toFixed(3)} ◎`;
+                resultClass = 'lose';
+            }
+
+            // Update pool (prevent negative)
+            if (win) {
+                const payout = bet * multiplier;
+                if (poolSol >= payout) {
+                    poolSol -= payout;
+                } else {
+                    // If pool can't cover full payout, pay what's left
+                    const remaining = poolSol;
+                    balance += remaining - bet;
+                    poolSol = 0;
+                }
+            } else {
+                poolSol += bet;
+            }
+
+            updateBalanceDisplay();
+            updateStats();
+            localStorage.setItem('solcasino_balance', balance.toString());
+
+            // Add to live bets
+            const walletShort = walletAddress.length > 12 ? walletAddress.slice(0, 6) + '...' + walletAddress.slice(-4) :
+                walletAddress;
+            liveBets.unshift({
+                wallet: walletShort,
+                amount: bet,
+                pnl: pnl
+            });
+            if (liveBets.length > 10) liveBets.pop();
+            renderLiveBets();
+
+            // ─── START ANIMATION ───
+            isFlipping = true;
+            betBtn.disabled = true;
+            resultDisplay.textContent = 'Flipping...';
+            resultDisplay.className = 'result-display';
+
+            coinElement.className = 'coin heads';
+
+            animateCoinFlip(resultSide, function() {
+                resultDisplay.textContent = resultText;
+                resultDisplay.className = 'result-display ' + resultClass;
+                isFlipping = false;
+                betBtn.disabled = false;
+            });
+        }
+
+        // ─── BET BUTTON ───
+        betBtn.addEventListener('click', flipCoin);
+
+        // ─── ENTER KEY ───
+        betAmount.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') flipCoin();
+        });
+
+        // ─── INIT ───
+        updateStats();
+        renderLiveBets();
+
+        const savedBalance = localStorage.getItem('solcasino_balance');
+        if (savedBalance !== null) {
+            balance = parseFloat(savedBalance);
+            updateBalanceDisplay();
+        }
+
+        balanceClick.classList.remove('visible');
+
+        console.log('SolCasino Coinflip ready.');
+        console.log('Pool SOL:', poolSol, 'Pool Tokens:', poolTokens);
+        console.log('Multiplier:', multiplier);
+    </script>
+</body>
+</html>
